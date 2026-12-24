@@ -25,7 +25,7 @@ class MainTest {
             Files.copy(sample, sbom);
         }
 
-        int exitCode = run(sbom.toString());
+        int exitCode = run("scan", sbom.toString());
 
         assertThat(exitCode).isZero();
         assertThat(new ObjectMapper().readTree(out.toByteArray()).path("findings")).hasSize(2);
@@ -34,11 +34,19 @@ class MainTest {
 
     @Test
     void explainsAFailureWithoutAStackTrace(@TempDir Path dir) throws Exception {
-        int exitCode = run(dir.resolve("gone.json").toString());
+        int exitCode = run("scan", dir.resolve("gone.json").toString());
 
         assertThat(exitCode).isEqualTo(1);
         assertThat(out.size()).isZero();
         assertThat(err.toString(StandardCharsets.UTF_8)).contains("gone.json").doesNotContain("\tat ");
+    }
+
+    @Test
+    void listsTheCommandsWhenNoneIsGiven() throws Exception {
+        int exitCode = run();
+
+        assertThat(exitCode).isEqualTo(2);
+        assertThat(err.toString(StandardCharsets.UTF_8)).contains("Usage: patchme").contains("scan");
     }
 
     private int run(String... args) throws Exception {

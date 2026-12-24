@@ -1,0 +1,16 @@
+#!/bin/sh
+# Follow links, so this works when linked from a directory on the PATH.
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case $link in
+    /*) self=$link ;;
+    *) self=$(dirname "$self")/$link ;;
+  esac
+done
+jar=$(cd "$(dirname "$self")/.." && pwd)/cli/target/patchme.jar
+if [ ! -f "$jar" ]; then
+  echo 'patchme is not built yet. Run "./mvnw package" in the project folder first.' >&2
+  exit 1
+fi
+exec java -jar "$jar" "$@"
