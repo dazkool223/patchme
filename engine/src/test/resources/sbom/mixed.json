@@ -1,0 +1,10 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "components": [
+    { "type": "library", "group": "org.apache.commons", "name": "commons-text", "version": "1.9", "purl": "pkg:maven/org.apache.commons/commons-text@1.9?type=jar" },
+    { "type": "library", "group": "org.slf4j", "name": "slf4j-api", "version": "2.0.16", "purl": "pkg:maven/org.slf4j/slf4j-api@2.0.16?type=jar" },
+    { "type": "library", "group": "org.yaml", "name": "snakeyaml", "version": "1.33", "purl": "pkg:maven/org.yaml/snakeyaml@1.33?type=jar" }
+  ]
+}

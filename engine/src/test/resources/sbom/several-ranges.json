@@ -1,0 +1,8 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "components": [
+    { "type": "library", "group": "com.fasterxml.jackson.core", "name": "jackson-databind", "version": "2.13.2", "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.13.2?type=jar" }
+  ]
+}

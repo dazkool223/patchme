@@ -1,0 +1,50 @@
+package vulntool.cli;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import vulntool.engine.Engine;
+import vulntool.engine.RecordedOsv;
+
+class MainTest {
+    private final ByteArrayOutputStream out = new ByteArrayOutputStream();
+    private final ByteArrayOutputStream err = new ByteArrayOutputStream();
+
+    @Test
+    void printsTheJsonReportForAnSbom(@TempDir Path dir) throws Exception {
+        Path sbom = dir.resolve("bom.json");
+        try (InputStream sample = MainTest.class.getResourceAsStream("/sbom/mixed.json")) {
+            Files.copy(sample, sbom);
+        }
+
+        int exitCode = run(sbom.toString());
+
+        assertThat(exitCode).isZero();
+        assertThat(new ObjectMapper().readTree(out.toByteArray()).path("findings")).hasSize(2);
+        assertThat(err.toString(StandardCharsets.UTF_8)).isEmpty();
+    }
+
+    @Test
+    void explainsAFailureWithoutAStackTrace(@TempDir Path dir) throws Exception {
+        int exitCode = run(dir.resolve("gone.json").toString());
+
+        assertThat(exitCode).isEqualTo(1);
+        assertThat(out.size()).isZero();
+        assertThat(err.toString(StandardCharsets.UTF_8)).contains("gone.json").doesNotContain("\tat ");
+    }
+
+    private int run(String... args) throws Exception {
+        try (RecordedOsv osv = new RecordedOsv()) {
+            return Main.run(new Engine(osv.baseUrl()), new PrintStream(out, true, StandardCharsets.UTF_8),
+                    new PrintStream(err, true, StandardCharsets.UTF_8), args);
+        }
+    }
+}
