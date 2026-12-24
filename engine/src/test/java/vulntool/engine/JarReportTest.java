@@ -137,6 +137,16 @@ class JarReportTest {
     }
 
     @Test
+    void listsJarsKeptOutsideTheLibraryFolder() throws Exception {
+        byte[] plugin = library("org.apache.commons", "commons-text", "1.9");
+
+        assertThat(gaps(scan(Map.of("BOOT-INF/classes/plugins/feed.jar", plugin)))).containsExactly(
+                "BOOT-INF/classes/plugins/feed.jar: Outside the library folder, so it was not opened");
+        assertThat(gaps(scan(Map.of("lib/feed.jar", plugin)))).contains(
+                "lib/feed.jar: Outside the library folder, so it was not opened");
+    }
+
+    @Test
     void listsADamagedLibrary() throws Exception {
         byte[] good = library("org.apache.commons", "commons-text", "1.9");
         byte[] damaged = java.util.Arrays.copyOf(good, good.length / 2);

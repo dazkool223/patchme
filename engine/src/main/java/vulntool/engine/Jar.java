@@ -80,6 +80,11 @@ final class Jar {
         } else {
             readPlainJar(zip, entries);
         }
+        for (ZipEntry entry : entries) {
+            if (entry.getName().endsWith(".jar") && !LIBRARY.matcher(entry.getName()).matches()) {
+                gaps.add(Gap.ofPackage(entry.getName(), null, "Outside the library folder, so it was not opened"));
+            }
+        }
         return new Dependencies(packages, gaps);
     }
 
