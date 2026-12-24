@@ -1,0 +1,1 @@
+{"vulns":[{"id":"TEST-NONE","summary":"Hand-written, not a real advisory"},{"id":"TEST-LOW","database_specific":{"severity":"LOW"}},{"id":"TEST-CRITICAL","database_specific":{"severity":"CRITICAL"}},{"id":"TEST-MODERATE","database_specific":{"severity":"MODERATE"}},{"id":"TEST-HIGH","database_specific":{"severity":"HIGH"}}]}

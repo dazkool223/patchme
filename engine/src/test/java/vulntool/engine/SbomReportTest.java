@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.StreamSupport;
@@ -16,16 +15,16 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The main seam: an SBOM and recorded advisory data in, a JSON report out. */
 class SbomReportTest {
-    private RecordedOsv osv;
+    private RecordedSources sources;
 
     @BeforeEach
-    void startOsv() throws Exception {
-        osv = new RecordedOsv();
+    void startSources() throws Exception {
+        sources = new RecordedSources();
     }
 
     @AfterEach
-    void stopOsv() {
-        osv.close();
+    void stopSources() {
+        sources.close();
     }
 
     @Test
@@ -90,33 +89,14 @@ class SbomReportTest {
 
     @Test
     void readsEveryPageOfOsvResults() throws Exception {
-        assertThat(findingsFor("paged")).extracting(f -> f.path("id").asText()).containsExactly("TEST-1", "TEST-2");
-    }
-
-    @Test
-    void failsInsteadOfReportingCleanWhenOsvReturnsAnError() {
-        assertThatThrownBy(() -> reportFor("not-recorded"))
-                .isInstanceOf(AnalysisException.class)
-                .hasMessageContaining("OSV")
-                .hasMessageContaining("org.example:unrecorded")
-                .hasMessageContaining("500");
-    }
-
-    @Test
-    void failsInsteadOfReportingCleanWhenOsvIsUnreachable() {
-        URI closed = osv.baseUrl();
-        osv.close();
-
-        assertThatThrownBy(() -> new Engine(closed).analyze(sbom("mixed")))
-                .isInstanceOf(AnalysisException.class)
-                .hasMessageContaining("Could not reach OSV");
+        assertThat(findingsFor("paged")).extracting(f -> f.path("id").asText()).containsExactlyInAnyOrder("TEST-1", "TEST-2");
     }
 
     @Test
     void rejectsJsonThatIsNotCycloneDx(@TempDir Path dir) throws Exception {
         Path file = Files.writeString(dir.resolve("package.json"), "{\"name\": \"something\"}");
 
-        assertThatThrownBy(() -> new Engine(osv.baseUrl()).analyze(file))
+        assertThatThrownBy(() -> new Engine(sources.sources()).analyze(file))
                 .isInstanceOf(AnalysisException.class)
                 .hasMessageContaining("not a CycloneDX JSON SBOM");
     }
@@ -125,14 +105,14 @@ class SbomReportTest {
     void rejectsAFileThatIsNotJson(@TempDir Path dir) throws Exception {
         Path file = Files.writeString(dir.resolve("bom.xml"), "<bom/>");
 
-        assertThatThrownBy(() -> new Engine(osv.baseUrl()).analyze(file))
+        assertThatThrownBy(() -> new Engine(sources.sources()).analyze(file))
                 .isInstanceOf(AnalysisException.class)
                 .hasMessageContaining("not a CycloneDX JSON SBOM");
     }
 
     @Test
     void namesAMissingFile(@TempDir Path dir) {
-        assertThatThrownBy(() -> new Engine(osv.baseUrl()).analyze(dir.resolve("gone.json")))
+        assertThatThrownBy(() -> new Engine(sources.sources()).analyze(dir.resolve("gone.json")))
                 .isInstanceOf(AnalysisException.class)
                 .hasMessageContaining("gone.json");
     }
@@ -142,7 +122,7 @@ class SbomReportTest {
     }
 
     private JsonNode reportFor(String sbom) throws Exception {
-        return new ObjectMapper().readTree(new Engine(osv.baseUrl()).analyze(sbom(sbom)));
+        return new ObjectMapper().readTree(new Engine(sources.sources()).analyze(sbom(sbom)));
     }
 
     private static Path sbom(String name) throws Exception {

@@ -11,11 +11,12 @@ import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Parameters;
 import vulntool.engine.AnalysisException;
+import vulntool.engine.DataSources;
 import vulntool.engine.Engine;
 
 @Command(name = "vuln-tool", mixinStandardHelpOptions = true, version = "vuln-tool 0.1.0",
         description = "Reports known vulnerabilities in a project's Maven dependencies as JSON.",
-        footer = {"", "Dependency names and versions are sent to api.osv.dev to look up advisories."})
+        footer = {"", "Dependency names and versions are sent to api.osv.dev, and the CVE ids found to api.first.org."})
 public class Main implements Callable<Integer> {
     @Parameters(index = "0", paramLabel = "SBOM", description = "A CycloneDX SBOM in JSON format.")
     private Path sbom;
@@ -51,6 +52,6 @@ public class Main implements Callable<Integer> {
     public static void main(String[] args) {
         // JSON is UTF-8 whatever the console's code page is.
         PrintStream out = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
-        System.exit(run(new Engine(Engine.OSV), out, System.err, args));
+        System.exit(run(new Engine(DataSources.PUBLIC), out, System.err, args));
     }
 }

@@ -12,7 +12,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import vulntool.engine.Engine;
-import vulntool.engine.RecordedOsv;
+import vulntool.engine.RecordedSources;
 
 class MainTest {
     private final ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -42,8 +42,8 @@ class MainTest {
     }
 
     private int run(String... args) throws Exception {
-        try (RecordedOsv osv = new RecordedOsv()) {
-            return Main.run(new Engine(osv.baseUrl()), new PrintStream(out, true, StandardCharsets.UTF_8),
+        try (RecordedSources sources = new RecordedSources()) {
+            return Main.run(new Engine(sources.sources()), new PrintStream(out, true, StandardCharsets.UTF_8),
                     new PrintStream(err, true, StandardCharsets.UTF_8), args);
         }
     }

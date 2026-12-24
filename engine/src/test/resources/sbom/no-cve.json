@@ -1,0 +1,3 @@
+{"bomFormat":"CycloneDX","specVersion":"1.6","components":[
+  {"type":"library","group":"org.example","name":"no-cve","version":"1.0","purl":"pkg:maven/org.example/no-cve@1.0?type=jar"}
+]}
