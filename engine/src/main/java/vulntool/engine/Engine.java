@@ -12,46 +12,52 @@ import vulntool.engine.JsonHttp.LookupException;
 /** Takes an artifact and returns a JSON report. */
 public class Engine {
     private final DataSources sources;
+    private final Limits limits;
 
     public Engine(DataSources sources) {
+        this(sources, Limits.DEFAULT);
+    }
+
+    Engine(DataSources sources, Limits limits) {
         this.sources = sources;
+        this.limits = limits;
     }
 
     /**
      * Findings come most urgent first. Anything that could not be checked is listed under notChecked.
      *
-     * @param file a CycloneDX JSON SBOM
-     * @throws AnalysisException if the SBOM cannot be read
+     * @param file a Spring Boot JAR or WAR, or a CycloneDX JSON SBOM
+     * @throws AnalysisException if the file cannot be read or is not safe to read
      */
     public String analyze(Path file) {
-        Sbom sbom = Sbom.read(file);
-        List<Gap> gaps = new ArrayList<>(sbom.gaps());
-        List<Match> matches = findAdvisories(sbom, gaps);
-        List<String> cves = matches.stream().flatMap(match -> match.cves().stream()).distinct().toList();
-        Threats threats = Threats.lookUp(sources, cves, gaps);
-        return toJson(new Report(rank(matches, threats), gaps));
-    }
-
-    private List<Match> findAdvisories(Sbom sbom, List<Gap> gaps) {
-        OsvClient osv = new OsvClient(sources.osv());
+        Dependencies dependencies = Jar.looksLikeOne(file)
+                ? Jar.read(file, new DepsDevClient(sources.depsDev()), limits)
+                : Sbom.read(file);
+        List<Gap> gaps = new ArrayList<>(dependencies.gaps());
+        List<String> checked = new ArrayList<>();
         List<Match> matches = new ArrayList<>();
-        LookupException unreachable = null;
-        for (MavenPackage dependency : sbom.packages()) {
-            try {
-                if (unreachable != null) {
-                    throw unreachable;
-                }
-                osv.advisoriesFor(dependency).forEach(advisory -> matches.add(new Match(dependency, advisory)));
-            } catch (LookupException e) {
-                gaps.add(Gap.ofPackage(dependency.name(), dependency.version(), e.getMessage()));
-                if (e.unreachable()) {
-                    unreachable = e;
-                }
+        OsvClient osv = new OsvClient(sources.osv());
+        for (Lookup lookup : Parallel.map(dependencies.packages(), dependency -> lookUp(osv, dependency))) {
+            MavenPackage dependency = lookup.dependency();
+            if (lookup.failure() != null) {
+                gaps.add(Gap.ofPackage(dependency.name(), dependency.version(), lookup.failure()));
+            } else {
+                checked.add(dependency.name() + ":" + dependency.version());
+                lookup.advisories().forEach(advisory -> matches.add(new Match(dependency, advisory)));
             }
         }
-        return matches;
+        List<String> cves = matches.stream().flatMap(match -> match.cves().stream()).distinct().toList();
+        Threats threats = Threats.lookUp(sources, cves, gaps);
+        return toJson(new Report(rank(matches, threats), gaps, checked));
     }
 
+    private static Lookup lookUp(OsvClient osv, MavenPackage dependency) {
+        try {
+            return new Lookup(dependency, osv.advisoriesFor(dependency), null);
+        } catch (LookupException e) {
+            return new Lookup(dependency, List.of(), e.getMessage());
+        }
+    }
     private static List<Finding> rank(List<Match> matches, Threats threats) {
         List<Finding> findings = matches.stream()
                 .map(match -> match.toFinding(threats))
@@ -103,6 +109,10 @@ public class Engine {
         }
     }
 
-    private record Report(List<Finding> findings, List<Gap> notChecked) {
+    /** What OSV said about a dependency, or why it could not be asked. */
+    private record Lookup(MavenPackage dependency, List<JsonNode> advisories, String failure) {
+    }
+
+    private record Report(List<Finding> findings, List<Gap> notChecked, List<String> checked) {
     }
 }

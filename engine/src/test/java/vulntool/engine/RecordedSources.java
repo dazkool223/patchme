@@ -11,7 +11,11 @@ import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -22,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class RecordedSources implements AutoCloseable {
     private final ObjectMapper json = new ObjectMapper();
     private final Set<String> broken = ConcurrentHashMap.newKeySet();
+    private final Map<String, List<String>> packagesBySha1 = new ConcurrentHashMap<>();
     private final HttpServer server;
 
     public RecordedSources() throws IOException {
@@ -29,12 +34,14 @@ public class RecordedSources implements AutoCloseable {
         server.createContext("/v1/query", exchange -> send(exchange, osvRecording(exchange)));
         server.createContext("/epss", exchange -> send(exchange, epssFor(exchange)));
         server.createContext("/kev", exchange -> send(exchange, recording("/kev.json")));
+        server.createContext("/deps", exchange -> send(exchange, packagesByHash(exchange)));
         server.start();
     }
 
     public DataSources sources() {
         String base = "http://localhost:" + server.getAddress().getPort();
-        return new DataSources(URI.create(base), URI.create(base + "/epss"), URI.create(base + "/kev"));
+        return new DataSources(URI.create(base), URI.create(base + "/epss"), URI.create(base + "/kev"),
+                URI.create(base + "/deps"));
     }
 
     /** Makes a path answer 500 from now on. */
@@ -42,10 +49,42 @@ public class RecordedSources implements AutoCloseable {
         broken.add(path);
     }
 
+    /** Makes deps.dev know a JAR. Packages are group:artifact:version. */
+    void publish(byte[] jar, String... packages) {
+        try {
+            packagesBySha1.put(
+                    Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-1").digest(jar)), List.of(packages));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** deps.dev answers 404 for a checksum it does not know. */
+    private static boolean isChecksumLookup(HttpExchange exchange) {
+        return exchange.getHttpContext().getPath().equals("/deps");
+    }
+
+    private byte[] packagesByHash(HttpExchange exchange) throws IOException {
+        String hash = exchange.getRequestURI().getQuery().replaceFirst(".*hash\\.value=", "");
+        if (!packagesBySha1.containsKey(hash)) {
+            return null;
+        }
+        ObjectNode response = json.createObjectNode();
+        for (String name : packagesBySha1.get(hash)) {
+            int version = name.lastIndexOf(':');
+            response.withArray("results").addObject().putObject("version").putObject("versionKey")
+                    .put("system", "MAVEN")
+                    .put("name", name.substring(0, version))
+                    .put("version", name.substring(version + 1));
+        }
+        return json.writeValueAsBytes(response);
+    }
+
     private void send(HttpExchange exchange, byte[] body) throws IOException {
         try (exchange) {
-            if (body == null || broken.contains(exchange.getHttpContext().getPath())) {
-                exchange.sendResponseHeaders(500, -1);
+            boolean isBroken = broken.contains(exchange.getHttpContext().getPath());
+            if (body == null || isBroken) {
+                exchange.sendResponseHeaders(body == null && !isBroken && isChecksumLookup(exchange) ? 404 : 500, -1);
                 return;
             }
             exchange.sendResponseHeaders(200, body.length);

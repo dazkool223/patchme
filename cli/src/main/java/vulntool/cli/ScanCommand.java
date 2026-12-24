@@ -10,10 +10,13 @@ import vulntool.engine.Engine;
 
 @Command(name = "scan",
         description = "Reports known vulnerabilities in a project's Maven dependencies as JSON, most urgent first.",
-        footer = {"", "Dependency names and versions are sent to api.osv.dev, and the CVE ids found to api.first.org."})
+        footer = {"", "A JAR is only read, never run, and stays on this machine. Dependency names and versions are "
+                + "sent to api.osv.dev, the CVE ids found to api.first.org, and the checksums of libraries that do "
+                + "not name themselves to api.deps.dev."})
 class ScanCommand implements Callable<Integer> {
-    @Parameters(index = "0", paramLabel = "SBOM", description = "A CycloneDX SBOM in JSON format.")
-    private Path sbom;
+    @Parameters(index = "0", paramLabel = "FILE",
+            description = "A built Spring Boot JAR or WAR, or a CycloneDX SBOM in JSON format.")
+    private Path file;
 
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
     private boolean help;
@@ -28,7 +31,7 @@ class ScanCommand implements Callable<Integer> {
 
     @Override
     public Integer call() {
-        out.println(engine.analyze(sbom));
+        out.println(engine.analyze(file));
         return 0;
     }
 }

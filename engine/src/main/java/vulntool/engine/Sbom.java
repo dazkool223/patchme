@@ -1,6 +1,5 @@
 package vulntool.engine;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -13,33 +12,38 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * What a CycloneDX JSON SBOM lists.
- *
- * @param packages the Maven packages to check
- * @param gaps the components that cannot be checked
- */
-record Sbom(Set<MavenPackage> packages, Set<Gap> gaps) {
+/** Reads the dependencies a CycloneDX JSON SBOM lists. */
+final class Sbom {
     private static final Pattern MAVEN_PURL = Pattern.compile("pkg:maven/([^/@?#]+)/([^/@?#]+)@([^?#]+).*");
 
-    static Sbom read(Path file) {
-        JsonNode bom = parse(file);
-        if (!"CycloneDX".equals(bom.path("bomFormat").asText())) {
-            throw notAnSbom(file, null);
-        }
-        Sbom sbom = new Sbom(new LinkedHashSet<>(), new LinkedHashSet<>());
-        sbom.collect(bom.path("components"));
-        return sbom;
+    private final Set<MavenPackage> packages = new LinkedHashSet<>();
+    private final Set<Gap> gaps = new LinkedHashSet<>();
+
+    private Sbom() {
     }
 
-    private static JsonNode parse(Path file) {
+    static Dependencies read(Path file) {
         try {
-            return new ObjectMapper().readTree(Files.readAllBytes(file));
-        } catch (JsonProcessingException e) {
-            throw notAnSbom(file, e);
+            return parse(Files.readAllBytes(file), file.toString());
         } catch (IOException e) {
             throw new AnalysisException("Could not read " + file, e);
         }
+    }
+
+    /** @param name what to call the SBOM in an error message */
+    static Dependencies parse(byte[] content, String name) {
+        JsonNode bom;
+        try {
+            bom = new ObjectMapper().readTree(content);
+        } catch (IOException e) {
+            throw notAnSbom(name, e);
+        }
+        if (!"CycloneDX".equals(bom.path("bomFormat").asText())) {
+            throw notAnSbom(name, null);
+        }
+        Sbom sbom = new Sbom();
+        sbom.collect(bom.path("components"));
+        return new Dependencies(sbom.packages, sbom.gaps);
     }
 
     private void collect(JsonNode components) {
@@ -70,12 +74,13 @@ record Sbom(Set<MavenPackage> packages, Set<Gap> gaps) {
         }
         return Gap.ofPackage(name, component.path("version").asText(null), reason);
     }
+
     private static String decode(String purlPart) {
         // URLDecoder is for forms, where a plus means a space. In a purl it is a plus.
         return URLDecoder.decode(purlPart.replace("+", "%2B"), StandardCharsets.UTF_8);
     }
 
-    private static AnalysisException notAnSbom(Path file, Throwable cause) {
-        return new AnalysisException(file + " is not a CycloneDX JSON SBOM", cause);
+    private static AnalysisException notAnSbom(String name, Throwable cause) {
+        return new AnalysisException(name + " is not a CycloneDX JSON SBOM", cause);
     }
 }

@@ -61,7 +61,7 @@ record Threats(Map<String, Double> epss, Map<String, String> kevDates) {
 
     private static JsonNode listIn(JsonNode response, String field, String source) {
         if (!response.path(field).isArray()) {
-            throw new LookupException(source + " sent a response without '" + field + "'", false);
+            throw new LookupException(source + " sent a response without '" + field + "'");
         }
         return response.path(field);
     }
