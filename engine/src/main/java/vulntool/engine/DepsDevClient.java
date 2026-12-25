@@ -8,18 +8,30 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
-/** Finds which published packages a JAR is, from its checksum, in deps.dev (https://deps.dev). */
+/** Asks deps.dev (https://deps.dev) which packages have been published. */
 final class DepsDevClient {
     private final JsonHttp http = new JsonHttp("deps.dev");
-    private final URI queryUrl;
+    private final URI baseUrl;
 
-    DepsDevClient(URI queryUrl) {
-        this.queryUrl = queryUrl;
+    DepsDevClient(URI baseUrl) {
+        this.baseUrl = baseUrl;
     }
 
+    /** Every published version of a package, or null if deps.dev does not know it. */
+    List<String> versionsOf(String packageName) {
+        JsonNode response = http.find(URI.create(baseUrl + "/systems/maven/packages/" + encode(packageName)));
+        if (response == null) {
+            return null;
+        }
+        List<String> versions = new ArrayList<>();
+        response.path("versions").forEach(v -> versions.add(v.at("/versionKey/version").asText()));
+        return versions;
+    }
+
+    /** Which packages a JAR can be, from its checksum. */
     List<MavenPackage> packagesWithSha1(byte[] sha1) {
-        String hash = URLEncoder.encode(Base64.getEncoder().encodeToString(sha1), StandardCharsets.UTF_8);
-        JsonNode response = http.find(URI.create(queryUrl + "?hash.type=SHA1&hash.value=" + hash));
+        String hash = encode(Base64.getEncoder().encodeToString(sha1));
+        JsonNode response = http.find(URI.create(baseUrl + "/query?hash.type=SHA1&hash.value=" + hash));
         List<MavenPackage> packages = new ArrayList<>();
         if (response != null) {
             for (JsonNode result : response.path("results")) {
@@ -31,5 +43,9 @@ final class DepsDevClient {
             }
         }
         return packages;
+    }
+
+    private static String encode(String part) {
+        return URLEncoder.encode(part, StandardCharsets.UTF_8);
     }
 }

@@ -12,6 +12,10 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Fetches JSON from one named data source. Every failure is a {@link LookupException}. Once no connection can be made,
@@ -22,10 +26,17 @@ final class JsonHttp {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final String source;
+    private final Duration timeLimit;
     private volatile LookupException unreachable;
 
     JsonHttp(String source) {
+        this(source, Duration.ofSeconds(30));
+    }
+
+    /** @param timeLimit for a whole response */
+    JsonHttp(String source, Duration timeLimit) {
         this.source = source;
+        this.timeLimit = timeLimit;
     }
 
     JsonNode get(URI uri) {
@@ -55,14 +66,21 @@ final class JsonHttp {
             throw unreachable;
         }
         HttpResponse<byte[]> response;
+        // Not HttpRequest.timeout, which stops counting once the headers have arrived.
+        CompletableFuture<HttpResponse<byte[]>> sent = HTTP.sendAsync(request.build(), BodyHandlers.ofByteArray());
         try {
-            response = HTTP.send(request.timeout(Duration.ofSeconds(30)).build(), BodyHandlers.ofByteArray());
-        } catch (ConnectException | HttpConnectTimeoutException e) {
-            unreachable = new LookupException("Could not reach " + source);
-            throw unreachable;
-        } catch (IOException e) {
+            response = sent.get(timeLimit.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (TimeoutException e) {
+            sent.cancel(true);
+            throw new LookupException(source + " took too long to answer");
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof ConnectException || e.getCause() instanceof HttpConnectTimeoutException) {
+                unreachable = new LookupException("Could not reach " + source);
+                throw unreachable;
+            }
             throw new LookupException("The request to " + source + " failed");
         } catch (InterruptedException e) {
+            sent.cancel(true);
             Thread.currentThread().interrupt();
             throw new AnalysisException("Interrupted while waiting for " + source, e);
         }

@@ -28,6 +28,7 @@ import vulntool.engine.JsonHttp.LookupException;
 final class Jar {
     private static final Pattern LIBRARY = Pattern.compile("(BOOT-INF/lib|WEB-INF/lib|WEB-INF/lib-provided)/[^/]+\\.jar");
     private static final Pattern MAVEN_DETAILS = Pattern.compile("META-INF/maven/[^/]+/[^/]+/pom\\.properties");
+    private static final Pattern POM = Pattern.compile("META-INF/maven/[^/]+/[^/]+/pom\\.xml");
     private static final Pattern UNSAFE_PATH = Pattern.compile("[/\\\\].*|[A-Za-z]:.*|(.*[/\\\\])?\\.\\.([/\\\\].*)?");
 
     private final Path file;
@@ -85,19 +86,38 @@ final class Jar {
                 gaps.add(Gap.ofPackage(entry.getName(), null, "Outside the library folder, so it was not opened"));
             }
         }
-        return new Dependencies(packages, gaps);
+        return new Dependencies(packages, gaps, buildTool(zip, entries), declared(zip, entries));
     }
 
     /** Spring Boot 3.3 and later put the build's SBOM in the JAR if the CycloneDX plugin is used. */
     private byte[] embeddedSbom(ZipFile zip) throws IOException {
-        ZipEntry manifestEntry = zip.getEntry(JarFile.MANIFEST_NAME);
-        if (manifestEntry == null) {
-            return null;
-        }
-        Attributes manifest = new Manifest(new ByteArrayInputStream(read(zip, manifestEntry))).getMainAttributes();
+        Attributes manifest = manifest(zip);
         String location = manifest.getValue("Sbom-Location");
         ZipEntry sbom = location == null ? null : zip.getEntry(location);
         return sbom != null && "CycloneDX".equals(manifest.getValue("Sbom-Format")) ? read(zip, sbom) : null;
+    }
+
+    private Attributes manifest(ZipFile zip) throws IOException {
+        ZipEntry entry = zip.getEntry(JarFile.MANIFEST_NAME);
+        return entry == null ? new Attributes()
+                : new Manifest(new ByteArrayInputStream(read(zip, entry))).getMainAttributes();
+    }
+
+    /** Maven leaves its name in what it builds, or the pom.xml; several are those of bundled libraries. Spring Boot's Gradle plugin leaves only Spring Boot's. */
+    private BuildTool buildTool(ZipFile zip, List<? extends ZipEntry> entries) throws IOException {
+        Attributes manifest = manifest(zip);
+        String createdBy = manifest.getValue("Created-By");
+        if (createdBy != null && createdBy.contains("Maven")
+                || entries.stream().filter(e -> POM.matcher(e.getName()).matches()).count() == 1) {
+            return BuildTool.MAVEN;
+        }
+        return manifest.getValue("Spring-Boot-Version") != null ? BuildTool.GRADLE : null;
+    }
+
+    /** From the pom.xml that Maven puts in a JAR. Null if there is not exactly one, as in a shaded JAR. */
+    private Set<String> declared(ZipFile zip, List<? extends ZipEntry> entries) throws IOException {
+        List<? extends ZipEntry> poms = entries.stream().filter(e -> POM.matcher(e.getName()).matches()).toList();
+        return poms.size() == 1 ? Pom.declaredIn(read(zip, poms.get(0))) : null;
     }
 
     private void readLibraries(ZipFile zip, List<? extends ZipEntry> entries) throws IOException {

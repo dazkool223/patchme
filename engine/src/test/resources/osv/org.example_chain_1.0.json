@@ -1,0 +1,1 @@
+{"vulns":[{"id":"TEST-OLD","summary":"Hand-written, not a real advisory","affected":[{"package":{"ecosystem":"Maven","name":"org.example:chain"},"ranges":[{"type":"ECOSYSTEM","events":[{"introduced":"0"},{"fixed":"1.1"}]}]}]}]}

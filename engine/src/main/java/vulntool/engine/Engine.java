@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import org.apache.maven.artifact.versioning.ComparableVersion;
 import vulntool.engine.JsonHttp.LookupException;
 
 /** Takes an artifact and returns a JSON report. */
@@ -30,8 +31,9 @@ public class Engine {
      * @throws AnalysisException if the file cannot be read or is not safe to read
      */
     public String analyze(Path file) {
+        DepsDevClient depsDev = new DepsDevClient(sources.depsDev());
         Dependencies dependencies = Jar.looksLikeOne(file)
-                ? Jar.read(file, new DepsDevClient(sources.depsDev()), limits)
+                ? Jar.read(file, depsDev, limits)
                 : Sbom.read(file);
         List<Gap> gaps = new ArrayList<>(dependencies.gaps());
         List<String> checked = new ArrayList<>();
@@ -48,7 +50,9 @@ public class Engine {
         }
         List<String> cves = matches.stream().flatMap(match -> match.cves().stream()).distinct().toList();
         Threats threats = Threats.lookUp(sources, cves, gaps);
-        return toJson(new Report(rank(matches, threats), gaps, checked));
+        List<Finding> findings = rank(matches, threats);
+        List<Upgrade> upgrades = new UpgradePlanner(osv, depsDev).plan(findings, dependencies);
+        return toJson(new Report(pointToUpgrades(findings, upgrades), upgrades, gaps, checked));
     }
 
     private static Lookup lookUp(OsvClient osv, MavenPackage dependency) {
@@ -68,6 +72,16 @@ public class Engine {
             ranked.add(finding.withRank(ranked.size() + 1));
         }
         return ranked;
+    }
+
+    /** Of the upgrades that fix a Finding, the one to the lowest version. */
+    private static List<Finding> pointToUpgrades(List<Finding> findings, List<Upgrade> upgrades) {
+        return findings.stream().map(finding -> finding.withUpgrade(upgrades.stream()
+                .filter(upgrade -> upgrade.packages().contains(finding.packageName())
+                        && upgrade.from().equals(finding.version())
+                        && upgrade.fixes().contains(finding.priority().rank()))
+                .min(Comparator.comparing(upgrade -> new ComparableVersion(upgrade.to())))
+                .map(Upgrade::id).orElse(null))).toList();
     }
 
     private static String toJson(Report report) {
@@ -92,9 +106,9 @@ public class Engine {
                     Priority.of(cves(), severity, threats),
                     id(),
                     aliases(),
-                    dependency.name(),
-                    dependency.version(),
+                    dependency,
                     FixedVersion.in(advisory, dependency),
+                    null,
                     advisory.path("summary").asText());
         }
 
@@ -113,6 +127,7 @@ public class Engine {
     private record Lookup(MavenPackage dependency, List<JsonNode> advisories, String failure) {
     }
 
-    private record Report(List<Finding> findings, List<Gap> notChecked, List<String> checked) {
+    private record Report(
+            List<Finding> findings, List<Upgrade> upgrades, List<Gap> notChecked, List<String> checked) {
     }
 }

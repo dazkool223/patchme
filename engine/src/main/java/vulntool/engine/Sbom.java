@@ -7,7 +7,11 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -18,6 +22,7 @@ final class Sbom {
 
     private final Set<MavenPackage> packages = new LinkedHashSet<>();
     private final Set<Gap> gaps = new LinkedHashSet<>();
+    private final Map<String, String> namesByRef = new HashMap<>();
 
     private Sbom() {
     }
@@ -43,7 +48,7 @@ final class Sbom {
         }
         Sbom sbom = new Sbom();
         sbom.collect(bom.path("components"));
-        return new Dependencies(sbom.packages, sbom.gaps);
+        return new Dependencies(sbom.packages, sbom.gaps, buildTool(bom), sbom.declared(bom));
     }
 
     private void collect(JsonNode components) {
@@ -51,12 +56,34 @@ final class Sbom {
             String purl = component.path("purl").asText();
             Matcher maven = MAVEN_PURL.matcher(purl);
             if (maven.matches()) {
-                packages.add(new MavenPackage(decode(maven.group(1)), decode(maven.group(2)), decode(maven.group(3))));
+                MavenPackage found = new MavenPackage(
+                        decode(maven.group(1)), decode(maven.group(2)), decode(maven.group(3)));
+                packages.add(found);
+                namesByRef.put(component.path("bom-ref").asText(), found.name());
             } else {
                 gaps.add(gapFor(component, purl));
             }
             collect(component.path("components"));
         }
+    }
+
+    /** The CycloneDX plugins name themselves after their build tool. */
+    private static BuildTool buildTool(JsonNode bom) {
+        String tools = bom.at("/metadata/tools").toString().toLowerCase(Locale.ROOT);
+        return tools.contains("maven") ? BuildTool.MAVEN : tools.contains("gradle") ? BuildTool.GRADLE : null;
+    }
+
+    /** Null if the SBOM does not say, as for the parent of several modules. */
+    private Set<String> declared(JsonNode bom) {
+        String project = bom.at("/metadata/component/bom-ref").asText();
+        for (JsonNode entry : bom.path("dependencies")) {
+            if (!project.isEmpty() && project.equals(entry.path("ref").asText()) && !entry.path("dependsOn").isEmpty()) {
+                Set<String> names = new HashSet<>();
+                entry.path("dependsOn").forEach(ref -> names.add(namesByRef.get(ref.asText())));
+                return names;
+            }
+        }
+        return null;
     }
 
     private static Gap gapFor(JsonNode component, String purl) {

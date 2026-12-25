@@ -1,0 +1,1 @@
+{"bomFormat":"CycloneDX","specVersion":"1.6","components":[{"type":"library","name":"major-first","purl":"pkg:maven/org.example/major-first@1.0"}]}

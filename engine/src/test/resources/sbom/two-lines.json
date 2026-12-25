@@ -1,0 +1,3 @@
+{"bomFormat":"CycloneDX","specVersion":"1.6","components":[
+    {"type":"library","bom-ref":"pkg:maven/org.example/two-lines@1.0?type=jar","group":"org.example","name":"two-lines","version":"1.0","purl":"pkg:maven/org.example/two-lines@1.0?type=jar"}
+]}

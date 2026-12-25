@@ -1,0 +1,1 @@
+{"bomFormat":"CycloneDX","specVersion":"1.6","metadata":{"tools":[{"name":"CycloneDX Maven plugin"}]},"components":[{"type":"library","name":"tomcat-embed-core","purl":"pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@10.1.34"},{"type":"library","name":"spring-boot","purl":"pkg:maven/org.springframework.boot/spring-boot@3.4.1"}]}

@@ -26,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class RecordedSources implements AutoCloseable {
     private final ObjectMapper json = new ObjectMapper();
     private final Set<String> broken = ConcurrentHashMap.newKeySet();
+    private final Set<String> publishedVersions = ConcurrentHashMap.newKeySet();
     private final Map<String, List<String>> packagesBySha1 = new ConcurrentHashMap<>();
     private final HttpServer server;
 
@@ -64,7 +65,20 @@ public class RecordedSources implements AutoCloseable {
         return exchange.getHttpContext().getPath().equals("/deps");
     }
 
+    /** Makes deps.dev know versions, as group:artifact:version. */
+    void publishVersions(String... versions) {
+        publishedVersions.addAll(List.of(versions));
+    }
+
     private byte[] packagesByHash(HttpExchange exchange) throws IOException {
+        String path = exchange.getRequestURI().getPath();
+        if (path.startsWith("/deps/systems/maven/packages/")) {
+            String name = path.replace("/deps/systems/maven/packages/", "") + ":";
+            ObjectNode found = json.createObjectNode();
+            publishedVersions.stream().filter(v -> v.startsWith(name)).forEach(v -> found.withArray("versions")
+                    .addObject().putObject("versionKey").put("version", v.substring(name.length())));
+            return found.isEmpty() ? null : json.writeValueAsBytes(found);
+        }
         String hash = exchange.getRequestURI().getQuery().replaceFirst(".*hash\\.value=", "");
         if (!packagesBySha1.containsKey(hash)) {
             return null;
