@@ -219,7 +219,11 @@ final class BrokenCode {
     }
 
     private void checkMethod(Place place, String owner, String name, String type) {
-        if (owner.startsWith("[") || !isTouched(owner) || after.find(owner) == null) {
+        if (owner.startsWith("[")) {
+            return;
+        }
+        checkType(place, owner);
+        if (!isTouched(owner) || after.find(owner) == null) {
             return;
         }
         Member old = before.method(owner, name, type);
@@ -230,7 +234,7 @@ final class BrokenCode {
         if (now == null) {
             List<Member> others = after.methods(owner, name).stream()
                     .filter(m -> !m.is(Opcodes.ACC_SYNTHETIC) && m.isAccessibleFrom(place.type().name, after)).toList();
-            now = others.stream().filter(m -> stillCompiles(old, m)).findFirst().orElse(null);
+            now = others.stream().filter(m -> stillCompiles(place, old, m)).findFirst().orElse(null);
             if (now == null) {
                 report(place, others.isEmpty() ? "Method removed" : "Signature changed", old.toString(),
                         others.stream().map(Member::toString).distinct().limit(MOST_REPLACEMENTS).toList());
@@ -244,6 +248,7 @@ final class BrokenCode {
     }
 
     private void checkField(Place place, FieldInsnNode use) {
+        checkType(place, use.owner);
         if (!isTouched(use.owner) || after.find(use.owner) == null) {
             return;
         }
@@ -274,10 +279,38 @@ final class BrokenCode {
     }
 
     /** Whether code that calls the old method also fits the new one, if it is compiled again. */
-    private boolean stillCompiles(Member old, Member now) {
+    private boolean stillCompiles(Place place, Member old, Member now) {
+        return takes(now, Type.getArgumentTypes(old.type()))
+                && (hasFittingResult(old, now) || isResultOnlyUsedAs(place, old, Type.getReturnType(now.type())));
+    }
+
+    private boolean hasFittingResult(Member old, Member now) {
         Type result = Type.getReturnType(old.type());
-        return (result.getSort() == Type.VOID || after.fits(Type.getReturnType(now.type()), result))
-                && takes(now, Type.getArgumentTypes(old.type()));
+        return result.getSort() == Type.VOID || after.fits(Type.getReturnType(now.type()), result);
+    }
+
+    /** Whether the result is ignored, or only used to call a method that the new type of the result has as well. */
+    private boolean isResultOnlyUsedAs(Place place, Member old, Type now) {
+        if (!(place.instruction() instanceof MethodInsnNode)) {
+            return false;
+        }
+        AbstractInsnNode next = place.instruction().getNext();
+        while (next != null && next.getOpcode() < 0) {
+            next = next.getNext();
+        }
+        if (next == null || next.getOpcode() == Opcodes.POP || next.getOpcode() == Opcodes.POP2) {
+            return next != null;
+        }
+        Type result = Type.getReturnType(old.type());
+        // With arguments, another value would be on top of the result, so this only looks at methods without.
+        if (now.getSort() != Type.OBJECT || result.getSort() != Type.OBJECT || !(next instanceof MethodInsnNode call)
+                || !call.owner.equals(result.getInternalName()) || !call.desc.startsWith("()")
+                || call.getOpcode() == Opcodes.INVOKESTATIC) {
+            return false;
+        }
+        Member used = before.method(call.owner, call.name, call.desc);
+        return used != null && after.methods(now.getInternalName(), call.name).stream().anyMatch(
+                m -> m.isAccessibleFrom(place.type().name, after) && m.parameterCount() == 0 && hasFittingResult(used, m));
     }
 
     private boolean takes(Member method, Type[] values) {
@@ -400,7 +433,7 @@ final class BrokenCode {
             Type result = Type.getReturnType(method.desc);
             boolean fits = now.stream().anyMatch(m -> m.parameterCount() == parameters.length
                     && ((method.access & Opcodes.ACC_SYNTHETIC) != 0
-                            || fit(parameters, Type.getArgumentTypes(m.type()), parameters.length)
+                            || List.of(parameters).equals(List.of(Type.getArgumentTypes(m.type())))
                                     && after.fits(result, Type.getReturnType(m.type()))));
             if (!fits) {
                 report(place, now.isEmpty() ? "Overridden method removed" : "Signature changed", old.toString(),

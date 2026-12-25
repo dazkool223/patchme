@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,7 +28,8 @@ final class UpgradeCheck {
     }
 
     /** @throws AnalysisException if the file is not safe to read */
-    static List<Upgrade> addTo(List<Upgrade> upgrades, Path file, MavenCentral mavenCentral, Limits limits) {
+    static List<Upgrade> addTo(List<Upgrade> upgrades, Set<MavenPackage> dependencies, Path file,
+            MavenCentral mavenCentral, Limits limits) {
         if (upgrades.isEmpty()) {
             return upgrades;
         }
@@ -42,7 +44,7 @@ final class UpgradeCheck {
             // One after another, because the new versions of all libraries together can need much memory.
             List<Upgrade> checked = new ArrayList<>();
             for (Upgrade upgrade : upgrades) {
-                checked.add(upgrade.withCodeCheck(check.of(upgrade)));
+                checked.add(upgrade.withCodeCheck(check.of(upgrade, dependencies)));
             }
             return checked;
         } catch (AnalysisException e) {
@@ -60,13 +62,22 @@ final class UpgradeCheck {
     private record NewLibrary(MavenPackage old, Map<String, byte[]> classes, String failure) {
     }
 
-    private CodeCheck of(Upgrade upgrade) {
-        List<MavenPackage> packages = upgrade.packages().stream().map(name -> name.split(":"))
-                .map(name -> new MavenPackage(name[0], name[1], upgrade.from())).toList();
+    private CodeCheck of(Upgrade upgrade, Set<MavenPackage> dependencies) {
+        // The new version of each library that moves.
+        Map<MavenPackage, String> moves = new LinkedHashMap<>();
         List<String> notChecked = new ArrayList<>();
+        upgrade.packages().stream().map(name -> name.split(":"))
+                .forEach(name -> moves.put(new MavenPackage(name[0], name[1], upgrade.from()), upgrade.to()));
+        if (upgrade.isSpringBoot()) {
+            try {
+                moves.putAll(movedBySpringBoot(upgrade, dependencies));
+            } catch (JsonHttp.LookupException e) {
+                notChecked.add(e.getMessage());
+            }
+        }
         Set<String> upgraded = new HashSet<>();
         Map<String, byte[]> latest = new HashMap<>();
-        for (NewLibrary library : Parallel.map(packages, p -> download(p, upgrade.to()))) {
+        for (NewLibrary library : Parallel.map(moves.entrySet(), move -> download(move.getKey(), move.getValue()))) {
             if (library.failure() != null) {
                 notChecked.add(library.failure());
             } else {
@@ -75,9 +86,8 @@ final class UpgradeCheck {
             }
         }
         ClassPath before = new ClassPath(name -> code.classFile(name, Set.of()));
-        Set<MavenPackage> replaced = new HashSet<>(packages);
         ClassPath after = new ClassPath(name -> latest.containsKey(name) ? latest.get(name)
-                : upgraded.contains(name) ? code.classFile(name, replaced) : code.classFile(name, Set.of()));
+                : upgraded.contains(name) ? code.classFile(name, moves.keySet()) : code.classFile(name, Set.of()));
         BrokenCode broken = new BrokenCode(before, after, upgraded, latest.keySet());
         application.forEach(broken::check);
         if (!broken.missing().isEmpty()) {
@@ -85,6 +95,21 @@ final class UpgradeCheck {
                     + String.join(", ", broken.missing()));
         }
         return CodeCheck.of(broken.changes(), notChecked);
+    }
+
+    /** Those that are at the version it sets now. If one is not, the project gives the version itself, and that wins. */
+    private Map<MavenPackage, String> movedBySpringBoot(Upgrade upgrade, Set<MavenPackage> dependencies) {
+        SpringBootVersions versions = new SpringBootVersions(mavenCentral);
+        Map<String, String> now = versions.setBy(upgrade.from());
+        Map<String, String> then = versions.setBy(upgrade.to());
+        Map<MavenPackage, String> moves = new LinkedHashMap<>();
+        for (MavenPackage library : dependencies) {
+            String version = then.get(library.name());
+            if (library.version().equals(now.get(library.name())) && version != null && !version.equals(library.version())) {
+                moves.put(library, version);
+            }
+        }
+        return moves;
     }
 
     private NewLibrary download(MavenPackage old, String version) {

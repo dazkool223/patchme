@@ -73,9 +73,11 @@ final class TestJar {
             files.put("META-INF/maven/org.apache.commons/commons-text/pom.properties",
                     "groupId=org.apache.commons\nartifactId=commons-text\nversion=1.9\n".getBytes(StandardCharsets.UTF_8));
         }
-        if (fileName.equals("pages-1.0.jar")) {
-            files.put("META-INF/maven/org.example/pages/pom.properties",
-                    "groupId=org.example\nartifactId=pages\nversion=1.0\n".getBytes(StandardCharsets.UTF_8));
+        String[] parts = fileName.replace(".jar", "").split("-(?=\\d)");
+        String group = Map.of("pages", "org.example", "spring-boot", "org.springframework.boot").get(parts[0]);
+        if (group != null) {
+            files.put("META-INF/maven/" + group + "/" + parts[0] + "/pom.properties", ("groupId=" + group + "\nartifactId="
+                    + parts[0] + "\nversion=" + parts[1] + "\n").getBytes(StandardCharsets.UTF_8));
         }
         entries.put("BOOT-INF/lib/" + fileName, zip(files));
     }

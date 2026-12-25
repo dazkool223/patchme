@@ -98,6 +98,125 @@ class UpgradeCheckTest {
     }
 
     @Test
+    void findsAClassThatIsGoneAndOnlyHadStaticMembersInUse() throws Exception {
+        assertChanges("""
+                public class Pages {
+                    public static class Old { public static int size; public static void close() { } }
+                }
+                """, "public class Pages { }", """
+                class Web {
+                    void close() { org.example.Pages.Old.close(); }
+                    int size() { return org.example.Pages.Old.size; }
+                }
+                """,
+                "close: Class removed: org.example.Pages$Old -> []",
+                "size: Class removed: org.example.Pages$Old -> []");
+    }
+
+    @Test
+    void acceptsAnotherResultIfWhatIsDoneWithItStillFits() throws Exception {
+        assertChanges("""
+                public class Pages {
+                    public interface Code { int number(); }
+                    public static class Status implements Code {
+                        public int number() { return 1; }
+                        public String text() { return ""; }
+                    }
+                    public Status status() { return null; }
+                }
+                """, """
+                public class Pages {
+                    public interface Code { int number(); }
+                    public static class Status implements Code {
+                        public int number() { return 1; }
+                        public String text() { return ""; }
+                    }
+                    public Code status() { return null; }
+                }
+                """, """
+                class Web {
+                    void ignored(org.example.Pages pages) { pages.status(); }
+                    int number(org.example.Pages pages) { return pages.status().number(); }
+                    Object stored(org.example.Pages pages) { org.example.Pages.Status s = pages.status(); return s; }
+                    String text(org.example.Pages pages) { return pages.status().text(); }
+                }
+                """,
+                "stored: Signature changed: public org.example.Pages$Status org.example.Pages.status() -> "
+                        + "[public org.example.Pages$Code org.example.Pages.status()]",
+                "text: Signature changed: public org.example.Pages$Status org.example.Pages.status() -> "
+                        + "[public org.example.Pages$Code org.example.Pages.status()]");
+    }
+
+    @Test
+    void findsAnOverriddenMethodWhoseParametersAreWider() throws Exception {
+        assertChanges("public class Pages { protected void open(String page) { } }",
+                "public class Pages { protected void open(CharSequence page) { } }",
+                "class Web extends org.example.Pages { protected void open(String page) { } }",
+                "open: Signature changed: protected void org.example.Pages.open(java.lang.String) -> "
+                        + "[protected void org.example.Pages.open(java.lang.CharSequence)]");
+    }
+
+    @Test
+    void checksTheLibrariesThatSpringBootMovesAlong() throws Exception {
+        publishSpringBoot("1.0", "1.6");
+
+        assertThat(changes(scan(CLOSES_A_PAGE, "org.springframework.boot:spring-boot"))).containsExactly(
+                "close: Method removed: public void org.example.Pages.close() -> []");
+    }
+
+    /** Then the project gives the version itself, and that wins. */
+    @Test
+    void leavesOutALibraryThatIsNotAtTheVersionOfSpringBoot() throws Exception {
+        publishSpringBoot("1.2", "1.6");
+
+        JsonNode check = scan(CLOSES_A_PAGE, "org.springframework.boot:spring-boot");
+
+        assertThat(check.path("result").asText()).isEqualTo("No breaking changes found");
+        assertThat(check.path("reason").isNull()).isTrue();
+    }
+
+    @Test
+    void doesNotKnowWhatSpringBootMovesWithoutItsList() throws Exception {
+        publishSpringBoot("1.0", "1.6");
+        sources.publishFile("/maven/org/example/pages-bom/1.6/pages-bom-1.6.pom", "not a pom".getBytes());
+
+        JsonNode check = scan(CLOSES_A_PAGE, "org.springframework.boot:spring-boot");
+
+        assertThat(check.path("result").asText()).isEqualTo("Unknown");
+        assertThat(check.path("reason").asText()).isEqualTo("The versions that Spring Boot 3.5.14 sets are not known: "
+                + "org.example:pages-bom:1.6 could not be read");
+    }
+
+    private static final String CLOSES_A_PAGE = "class Web { void close() { new org.example.Pages().close(); } }";
+
+    /** Spring Boot 3.4.1 in use and 3.5.14, which both take the version of pages from its list of versions. */
+    private void publishSpringBoot(String pagesBefore, String pagesAfter) throws Exception {
+        String boot = "package org.springframework.boot; public class SpringApplication { }";
+        jar.library("spring-boot-3.4.1.jar", boot);
+        jar.library("pages-1.0.jar", "package org.example; public class Pages { public void close() { } }");
+        publish("package org.example; public class Pages { }");
+        String name = "/maven/org/springframework/boot/spring-boot";
+        sources.publishVersions("org.springframework.boot:spring-boot:3.5.14");
+        sources.publishFile(name + "/3.5.14/spring-boot-3.5.14.jar", jar.otherLibrary(boot));
+        for (String[] version : new String[][] {{"3.4.1", pagesBefore}, {"3.5.14", pagesAfter}}) {
+            sources.publishFile(name + "-dependencies/" + version[0] + "/spring-boot-dependencies-" + version[0] + ".pom", """
+                    <project><properties><pages.version>%s</pages.version></properties>
+                      <dependencyManagement><dependencies><dependency>
+                        <groupId>org.example</groupId><artifactId>pages-bom</artifactId>
+                        <version>${pages.version}</version><type>pom</type><scope>import</scope>
+                      </dependency></dependencies></dependencyManagement></project>
+                    """.formatted(version[1]).getBytes());
+            sources.publishFile("/maven/org/example/pages-bom/" + version[1] + "/pages-bom-" + version[1] + ".pom", """
+                    <project><parent><groupId>org.example</groupId><version>%s</version></parent>
+                      <dependencyManagement><dependencies><dependency>
+                        <groupId>${project.groupId}</groupId><artifactId>pages</artifactId>
+                        <version>${project.version}</version>
+                      </dependency></dependencies></dependencyManagement></project>
+                    """.formatted(version[1]).getBytes());
+        }
+    }
+
+    @Test
     void findsNewLimitsOnUse() throws Exception {
         assertChanges("""
                 public class Pages {
@@ -285,6 +404,11 @@ class UpgradeCheckTest {
 
     /** With an endpoint, so that the call paths are looked for as well. */
     private JsonNode scan(String application) throws Exception {
+        return scan(application, "org.example:pages");
+    }
+
+    /** @return what the report says about the upgrade of a library */
+    private JsonNode scan(String application, String library) throws Exception {
         Path file = jar.build("package app;\n" + application + """
                 @org.springframework.web.bind.annotation.RestController class Endpoints {
                     @org.springframework.web.bind.annotation.GetMapping("/a") void a() { }
@@ -292,7 +416,7 @@ class UpgradeCheckTest {
                 """);
         report = new ObjectMapper().readTree(new Engine(sources.sources()).analyze(file));
         for (JsonNode upgrade : report.path("upgrades")) {
-            if (upgrade.path("packages").toString().contains("org.example:pages")) {
+            if (upgrade.path("packages").toString().contains("\"" + library + "\"")) {
                 return upgrade.path("codeCheck");
             }
         }

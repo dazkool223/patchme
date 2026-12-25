@@ -21,6 +21,9 @@
     <module>reflection</module>
     <module>json-tree</module>
     <module>json-typed</module>
+    <module>old-text</module>
+    <module>old-office</module>
+    <module>old-spring</module>
   </modules>
   <dependencies>
     <dependency>

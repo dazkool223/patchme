@@ -62,7 +62,7 @@ public class Engine {
         List<Finding> findings = rank(matches, threats);
         List<Upgrade> upgrades = new UpgradePlanner(osv, depsDev).plan(findings, dependencies);
         MavenCentral mavenCentral = new MavenCentral(sources.mavenCentral());
-        upgrades = UpgradeCheck.addTo(upgrades, file, mavenCentral, limits);
+        upgrades = UpgradeCheck.addTo(upgrades, dependencies.packages(), file, mavenCentral, limits);
         // Last, because it needs the most memory.
         findings = ReachabilityCheck.addTo(findings, file, sources, mavenCentral, depsDev, limits, handChecked);
         return toJson(new Report(
