@@ -11,14 +11,12 @@ import java.util.function.Function;
 
 /** Runs lookups side by side, because each one is mostly waiting for the network. */
 final class Parallel {
-    private static final int LOOKUPS_AT_ONCE = 10;
-
     private Parallel() {
     }
 
     /** The results are in the order of the items. */
     static <T, R> List<R> map(Collection<T> items, Function<T, R> lookup) {
-        ExecutorService pool = Executors.newFixedThreadPool(LOOKUPS_AT_ONCE);
+        ExecutorService pool = Executors.newFixedThreadPool(JsonHttp.MOST_AT_ONCE);
         try {
             List<Future<R>> running = new ArrayList<>();
             for (T item : items) {
