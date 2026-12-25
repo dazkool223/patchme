@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import org.apache.maven.artifact.versioning.ComparableVersion;
 import vulntool.engine.JsonHttp.LookupException;
@@ -58,9 +59,7 @@ final class MethodLookup {
         }
         if (finding.fixedVersion() != null) {
             try {
-                Set<VulnerableMethod> changed = comparisons.computeIfAbsent(
-                        finding.dependency().at(finding.fixedVersion()), fixed -> compare(finding.dependency(), fixed));
-                SortedSet<VulnerableMethod> methods = code.find(changed);
+                SortedSet<VulnerableMethod> methods = changedInFixedVersion(finding);
                 if (!methods.isEmpty() && methods.size() <= MOST_METHODS) {
                     return new VulnerableMethods(VulnerableMethods.From.COMPARISON, methods, null);
                 }
@@ -72,6 +71,16 @@ final class MethodLookup {
         return VulnerableMethods.missing(failure != null ? "The vulnerable method could not be looked up: " + failure
                 : tooMany ? "The fix changed too many methods to tell which one is vulnerable"
                 : "The vulnerable method is not known");
+    }
+
+    /**
+     * Everything in the library that the fixed version changed, however much. Empty if the versions cannot be compared.
+     *
+     * @throws LookupException if they cannot be downloaded
+     */
+    SortedSet<VulnerableMethod> changedInFixedVersion(Finding finding) {
+        return finding.fixedVersion() == null ? new TreeSet<>() : code.find(comparisons.computeIfAbsent(
+                finding.dependency().at(finding.fixedVersion()), fixed -> compare(finding.dependency(), fixed)));
     }
 
     private Set<FixCommit.Change> changesIn(List<String> commits) {

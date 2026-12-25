@@ -53,6 +53,8 @@ final class CallPaths {
     private final Set<ClassType> created = new HashSet<>();
     private final List<MethodSignature> runAtStart;
     private final AppCode code;
+    /** For all Endpoints. Made when it is first needed. */
+    private CallGraph together;
 
     private CallPaths(JavaView view, List<JavaSootClass> application, AppCode code) {
         this.view = view;
@@ -126,7 +128,9 @@ final class CallPaths {
         created.addAll(Beans.usedBy(own, code.configured(), view));
         // One graph for all Endpoints has every path that their own graphs have, and false ones as well: an object that
         // one Endpoint creates seems to be there for the others. So it only shows which Endpoints need their own graph.
-        CallGraph together = graphFrom(endpoints.stream().map(Endpoint::method).toList());
+        if (together == null) {
+            together = graphFrom(endpoints.stream().map(Endpoint::method).toList());
+        }
         Set<Set<VulnerableMethod>> unconfirmed = new HashSet<>();
         int graphs = 0;
         for (Endpoint endpoint : endpoints) {

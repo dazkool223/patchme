@@ -4,7 +4,7 @@ Made by Benchmark.java on 2026-12-25.
 
 | | Correct | Wrong | Unknown | Missed | False alarms | Endpoint and Exposure right |
 |---|---|---|---|---|---|---|
-| Without the hand-checked list | 20 of 49 | 12 | 17 | 1 | 11 | 11 of 13 |
+| Without the hand-checked list | 18 of 49 | 11 | 20 | 0 | 11 | 11 of 13 |
 | With the hand-checked list | 39 of 49 | 6 | 4 | 0 | 6 | 19 of 19 |
 
 Missed: the verdict was No path found, but the method can be reached. False alarms: the verdict was
@@ -30,7 +30,7 @@ Reachable, but the method cannot be reached.
 | json-typed | CVE-2026-19032 | A field has the type Path | **Correct**: Reachable. POST /server, Unknown | **Correct**: Reachable. POST /server, Unknown |
 | reflection | CVE-2022-42889 | Called through reflection | **Unknown**: Unknown. The fix changed too many methods to tell which one is vulnerable | **Unknown**: Unknown. bench.Api.run uses reflection, so what it calls is not known |
 | wiring | CVE-2020-8908 | Injected interface | **Correct**: Reachable. POST /open/dump, Public | **Correct**: Reachable. GET /open/storage, Public |
-| wiring | CVE-2022-45688 | Route mapped in an interface | **Wrong**: No path found. None of the 6 endpoints was seen to call it. Calls that libraries make through reflection are not followed | **Correct**: Reachable. POST /admin/convert, Protected |
+| wiring | CVE-2022-45688 | Route mapped in an interface | **Unknown**: Unknown. No endpoint was seen to call what the fix commit changed, but POST /admin/convert reaches org.json.XML.toJSONObject, which the fixed version also changed | **Correct**: Reachable. POST /admin/convert, Protected |
 | wiring | CVE-2025-48924 | Lambda in a stream | **Correct**: Reachable. GET /types, Protected | **Correct**: Reachable. GET /types, Protected |
 | wiring | CVE-2024-25710 | Task in a thread pool | **Unknown**: Unknown. The fix changed too many methods to tell which one is vulnerable | **Correct**: Reachable. POST /open/dump, Public |
 | wiring | CVE-2023-2976 | Functional route. It is public, but the tool does not read its path | **Correct**: Reachable. POST /open/dump, Public | **Correct**: Reachable. Functional route bench.Routes.buffer, Unknown |
@@ -51,8 +51,8 @@ Reachable, but the method cannot be reached.
 | harmless | CVE-2023-5072 | Only writes JSON | **Wrong**: Reachable. GET /json, Unknown | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
 | harmless | CVE-2022-45688 | Only writes JSON | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
 | harmless | CVE-2025-48734 | Only converts a number | **Wrong**: Reachable. GET /number, Unknown | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
-| harmless | CVE-2020-8908 | Only creates a list | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
-| harmless | CVE-2023-2976 | Only creates a list | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
+| harmless | CVE-2020-8908 | Only creates a list | **Unknown**: Unknown. No endpoint was seen to call what the fix commit changed, but GET /list reaches com.google.common.collect.ImmutableList.of, which the fixed version also changed | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
+| harmless | CVE-2023-2976 | Only creates a list | **Unknown**: Unknown. No endpoint was seen to call what the fix commit changed, but GET /list reaches com.google.common.collect.ImmutableList.of, which the fixed version also changed | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
 | harmless | CVE-2025-48924 | Only trims text | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
 | harmless | CVE-2024-26308 | Only reads gzip | **Unknown**: Unknown. The fix changed too many methods to tell which one is vulnerable | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
 | harmless | CVE-2024-25710 | Only reads gzip | **Unknown**: Unknown. The fix changed too many methods to tell which one is vulnerable | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |

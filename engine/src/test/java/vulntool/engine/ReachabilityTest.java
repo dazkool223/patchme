@@ -183,8 +183,38 @@ class ReachabilityTest {
     @Test
     void doesNotTakeMethodsThatTheFixOnlyShowsAsContext() throws Exception {
         sources.publishFile("/github/example/pages/commit/abc1234.diff", FIX);
+        sources.publishVersions("org.example:pages:1.0", "org.example:pages:1.5", "org.example:pages:1.6");
+        publishPages("1.5", "return text;", "return 1;");
+        publishPages("1.6", "return text.trim();", "return 1;");
 
         assertThat(scanPages("pages.count()", Map.of()).path("verdict").asText()).isEqualTo("No path found");
+    }
+
+    /** An advisory can link to only one of the commits. Then what the others changed must not count as not reached. */
+    @Test
+    void doesNotRuleOutAPathWhenTheFixedVersionChangedMoreThanTheCommit() throws Exception {
+        sources.publishFile("/github/example/pages/commit/abc1234.diff", FIX);
+        sources.publishVersions("org.example:pages:1.0", "org.example:pages:1.5", "org.example:pages:1.6");
+        publishPages("1.5", "return text;", "return 1;");
+        publishPages("1.6", "return text.trim();", "return 2;");
+
+        JsonNode reachability = scanPages("pages.count()", Map.of());
+
+        assertThat(reachability.path("verdict").asText()).isEqualTo("Unknown");
+        assertThat(reachability.path("reason").asText()).isEqualTo("No endpoint was seen to call what the fix commit "
+                + "changed, but GET /show reaches org.example.pages.Pages.count, which the fixed version also changed");
+        assertThat(texts(reachability.path("vulnerableMethods"))).containsExactly("org.example.pages.Pages.format");
+    }
+
+    @Test
+    void doesNotRuleOutAPathWhenTheVersionsCannotBeCompared() throws Exception {
+        sources.publishFile("/github/example/pages/commit/abc1234.diff", FIX);
+
+        JsonNode reachability = scanPages("pages.count()", Map.of());
+
+        assertThat(reachability.path("verdict").asText()).isEqualTo("Unknown");
+        assertThat(reachability.path("reason").asText()).isEqualTo("No endpoint was seen to call what the fix commit "
+                + "changed, but the versions could not be compared to confirm that this is the whole fix");
     }
 
     /** Between the version in use and the fix there can be many releases, with changes that have nothing to do with it. */
