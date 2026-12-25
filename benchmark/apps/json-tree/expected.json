@@ -1,0 +1,33 @@
+{
+  "about": "Reads JSON as a tree, without classes to fill.",
+  "answers": [
+    {
+      "id": "CVE-2026-54514",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "InetSocketAddress is never read from JSON"
+    },
+    {
+      "id": "CVE-2026-19032",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Path is never read from JSON"
+    },
+    {
+      "id": "CVE-2026-59889",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "JsonUnwrapped is never read from JSON"
+    },
+    {
+      "id": "CVE-2026-91777",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "JsonIdentityInfo is never read from JSON"
+    }
+  ]
+}

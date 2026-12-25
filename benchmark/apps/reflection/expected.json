@@ -1,0 +1,26 @@
+{
+  "about": "The vulnerable method is only called through reflection.",
+  "answers": [
+    {
+      "id": "CVE-2022-42889",
+      "reachable": true,
+      "endpoint": "GET /run",
+      "exposure": "Unknown",
+      "why": "Called through reflection"
+    },
+    {
+      "id": "CVE-2021-29425",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only copies text"
+    },
+    {
+      "id": "CVE-2024-47554",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only copies text"
+    }
+  ]
+}

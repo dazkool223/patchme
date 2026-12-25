@@ -1,0 +1,33 @@
+{
+  "about": "Reads JSON into a class with an address and a path.",
+  "answers": [
+    {
+      "id": "CVE-2026-54514",
+      "reachable": true,
+      "endpoint": "POST /server",
+      "exposure": "Unknown",
+      "why": "A field has the type InetSocketAddress"
+    },
+    {
+      "id": "CVE-2026-19032",
+      "reachable": true,
+      "endpoint": "POST /server",
+      "exposure": "Unknown",
+      "why": "A field has the type Path"
+    },
+    {
+      "id": "CVE-2026-59889",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Not used: JsonUnwrapped"
+    },
+    {
+      "id": "CVE-2026-91777",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Not used: JsonIdentityInfo"
+    }
+  ]
+}

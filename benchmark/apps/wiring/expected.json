@@ -1,0 +1,75 @@
+{
+  "about": "Code that Spring or the JDK connects, with security rules.",
+  "answers": [
+    {
+      "id": "CVE-2020-8908",
+      "reachable": true,
+      "endpoint": "GET /open/storage",
+      "exposure": "Public",
+      "why": "Injected interface"
+    },
+    {
+      "id": "CVE-2022-45688",
+      "reachable": true,
+      "endpoint": "POST /admin/convert",
+      "exposure": "Protected",
+      "why": "Route mapped in an interface"
+    },
+    {
+      "id": "CVE-2025-48924",
+      "reachable": true,
+      "endpoint": "GET /types",
+      "exposure": "Protected",
+      "why": "Lambda in a stream"
+    },
+    {
+      "id": "CVE-2024-25710",
+      "reachable": true,
+      "endpoint": "POST /open/dump",
+      "exposure": "Public",
+      "why": "Task in a thread pool"
+    },
+    {
+      "id": "CVE-2023-2976",
+      "reachable": true,
+      "endpoint": "Functional route bench.Routes.buffer",
+      "exposure": "Unknown",
+      "why": "Functional route. It is public, but the tool does not read its path"
+    },
+    {
+      "id": "CVE-2022-36033",
+      "reachable": true,
+      "endpoint": null,
+      "exposure": null,
+      "why": "A filter runs it for every request, so no endpoint is expected"
+    },
+    {
+      "id": "CVE-2022-42889",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only capitalizes words"
+    },
+    {
+      "id": "CVE-2021-29425",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only copies text"
+    },
+    {
+      "id": "CVE-2020-10683",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only creates an element"
+    },
+    {
+      "id": "CVE-2024-26308",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Pack200 is never used"
+    }
+  ]
+}

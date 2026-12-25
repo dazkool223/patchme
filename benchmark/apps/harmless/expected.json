@@ -1,0 +1,96 @@
+{
+  "about": "The same libraries, but only methods that have nothing to do with the vulnerabilities.",
+  "answers": [
+    {
+      "id": "CVE-2022-42889",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only capitalizes words"
+    },
+    {
+      "id": "CVE-2022-36033",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Parses HTML but does not clean it"
+    },
+    {
+      "id": "CVE-2021-29425",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only copies a stream"
+    },
+    {
+      "id": "CVE-2024-47554",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only copies a stream"
+    },
+    {
+      "id": "CVE-2020-10683",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only creates an element"
+    },
+    {
+      "id": "CVE-2023-5072",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only writes JSON"
+    },
+    {
+      "id": "CVE-2022-45688",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only writes JSON"
+    },
+    {
+      "id": "CVE-2025-48734",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only converts a number"
+    },
+    {
+      "id": "CVE-2020-8908",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only creates a list"
+    },
+    {
+      "id": "CVE-2023-2976",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only creates a list"
+    },
+    {
+      "id": "CVE-2025-48924",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only trims text"
+    },
+    {
+      "id": "CVE-2024-26308",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only reads gzip"
+    },
+    {
+      "id": "CVE-2024-25710",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only reads gzip"
+    }
+  ]
+}

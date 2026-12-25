@@ -1,0 +1,54 @@
+{
+  "about": "Vulnerable libraries that are only used by other libraries. Built with Gradle.",
+  "answers": [
+    {
+      "id": "CVE-2023-51074",
+      "reachable": true,
+      "endpoint": "POST /name",
+      "exposure": "Unknown",
+      "why": "Reads a path with brackets"
+    },
+    {
+      "id": "CVE-2023-1370",
+      "reachable": true,
+      "endpoint": "POST /name",
+      "exposure": "Unknown",
+      "why": "json-path parses with json-smart"
+    },
+    {
+      "id": "CVE-2023-3635",
+      "reachable": true,
+      "endpoint": "GET /fetch",
+      "exposure": "Unknown",
+      "why": "okhttp unpacks the response with okio"
+    },
+    {
+      "id": "CVE-2024-26308",
+      "reachable": true,
+      "endpoint": "POST /unpack",
+      "exposure": "Unknown",
+      "why": "A factory creates the reader for the type"
+    },
+    {
+      "id": "CVE-2022-1471",
+      "reachable": true,
+      "endpoint": "POST /yaml",
+      "exposure": "Unknown",
+      "why": "Loads YAML with the default constructor"
+    },
+    {
+      "id": "CVE-2024-25710",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Archives are never read"
+    },
+    {
+      "id": "CVE-2022-42889",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "Only capitalizes words"
+    }
+  ]
+}

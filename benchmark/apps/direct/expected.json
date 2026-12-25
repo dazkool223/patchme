@@ -1,0 +1,61 @@
+{
+  "about": "Endpoints that call the vulnerable method, some through a service.",
+  "answers": [
+    {
+      "id": "CVE-2022-42889",
+      "reachable": true,
+      "endpoint": "GET /text",
+      "exposure": "Unknown",
+      "why": "Replaces with every lookup"
+    },
+    {
+      "id": "CVE-2022-36033",
+      "reachable": true,
+      "endpoint": "POST /html",
+      "exposure": "Unknown",
+      "why": "Cleans with preserveRelativeLinks, through a service"
+    },
+    {
+      "id": "CVE-2021-29425",
+      "reachable": true,
+      "endpoint": "GET /file",
+      "exposure": "Unknown",
+      "why": "Normalizes a file name"
+    },
+    {
+      "id": "CVE-2024-47554",
+      "reachable": true,
+      "endpoint": "POST /encoding",
+      "exposure": "Unknown",
+      "why": "Reads XML with XmlStreamReader"
+    },
+    {
+      "id": "CVE-2020-10683",
+      "reachable": true,
+      "endpoint": "POST /xml",
+      "exposure": "Unknown",
+      "why": "Reads XML with SAXReader and its defaults"
+    },
+    {
+      "id": "CVE-2023-5072",
+      "reachable": true,
+      "endpoint": "POST /json",
+      "exposure": "Unknown",
+      "why": "Parses a JSON object"
+    },
+    {
+      "id": "CVE-2025-48734",
+      "reachable": true,
+      "endpoint": "GET /bean",
+      "exposure": "Unknown",
+      "why": "Reads a property by name"
+    },
+    {
+      "id": "CVE-2022-45688",
+      "reachable": false,
+      "endpoint": null,
+      "exposure": null,
+      "why": "XML is never turned into JSON"
+    }
+  ]
+}

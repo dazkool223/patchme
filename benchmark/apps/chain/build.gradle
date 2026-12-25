@@ -1,0 +1,29 @@
+// Old libraries on purpose, so that there is something to find. Never deploy this.
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.0'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+version = '1.0'
+java.sourceCompatibility = 17
+
+repositories {
+    mavenCentral()
+}
+
+ext['json-smart.version'] = '2.4.8'
+ext['snakeyaml.version'] = '1.33'
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'com.jayway.jsonpath:json-path:2.8.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.10.0'
+    implementation 'org.apache.commons:commons-compress:1.21'
+    implementation 'org.yaml:snakeyaml:1.33'
+    implementation 'org.apache.commons:commons-text:1.9'
+}
+
+tasks.named('jar') {
+    enabled = false
+}
