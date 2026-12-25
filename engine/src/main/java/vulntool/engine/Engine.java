@@ -1,5 +1,6 @@
 package vulntool.engine;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -60,10 +61,13 @@ public class Engine {
         Threats threats = Threats.lookUp(sources, cves, gaps);
         List<Finding> findings = rank(matches, threats);
         List<Upgrade> upgrades = new UpgradePlanner(osv, depsDev).plan(findings, dependencies);
+        MavenCentral mavenCentral = new MavenCentral(sources.mavenCentral());
+        upgrades = UpgradeCheck.addTo(upgrades, file, mavenCentral, limits);
         // Last, because it needs the most memory.
-        findings = ReachabilityCheck.addTo(findings, file, sources, depsDev, limits, handChecked);
+        findings = ReachabilityCheck.addTo(findings, file, sources, mavenCentral, depsDev, limits, handChecked);
         return toJson(new Report(
-                warnings(gaps, checked.size()), pointToUpgrades(findings, upgrades), upgrades, gaps, checked));
+                warnings(gaps, checked.size()), pointToUpgrades(findings, upgrades), upgrades,
+                upgrades.isEmpty() ? null : CodeCheck.LIMITS, gaps, checked));
     }
 
     /** Without these, a report made without a connection would look like one of a project without vulnerabilities. */
@@ -170,7 +174,8 @@ public class Engine {
     }
 
     private record Report(
-            List<String> warnings, List<Finding> findings, List<Upgrade> upgrades, List<Gap> notChecked,
+            List<String> warnings, List<Finding> findings, List<Upgrade> upgrades,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String upgradeCheckLimits, List<Gap> notChecked,
             List<String> checked) {
     }
 }

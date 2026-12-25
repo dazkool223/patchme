@@ -16,8 +16,9 @@ import vulntool.engine.Engine;
         description = "Reports known vulnerabilities in a project's Maven dependencies as JSON, most urgent first.",
         footer = {"", "A JAR is only read, never run, and stays on this machine. Dependency names and versions are "
                 + "sent to api.osv.dev, the CVE ids found to api.first.org, and the names of vulnerable libraries and "
-                + "the checksums of those that do not name themselves to api.deps.dev. To find vulnerable methods, "
-                + "fixes are read from github.com and library versions from repo1.maven.org."})
+                + "the checksums of those that do not name themselves to api.deps.dev. To find vulnerable methods "
+                + "and what an upgrade breaks, fixes are read from github.com and library versions from "
+                + "repo1.maven.org."})
 class ScanCommand implements Callable<Integer> {
     @Parameters(index = "0", paramLabel = "FILE",
             description = "A built Spring Boot JAR or WAR, or a CycloneDX SBOM in JSON format.")

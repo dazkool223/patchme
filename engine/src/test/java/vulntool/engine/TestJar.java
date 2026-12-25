@@ -73,7 +73,18 @@ final class TestJar {
             files.put("META-INF/maven/org.apache.commons/commons-text/pom.properties",
                     "groupId=org.apache.commons\nartifactId=commons-text\nversion=1.9\n".getBytes(StandardCharsets.UTF_8));
         }
+        if (fileName.equals("pages-1.0.jar")) {
+            files.put("META-INF/maven/org.example/pages/pom.properties",
+                    "groupId=org.example\nartifactId=pages\nversion=1.0\n".getBytes(StandardCharsets.UTF_8));
+        }
         entries.put("BOOT-INF/lib/" + fileName, zip(files));
+    }
+
+    /** A library that is not in the JAR, such as a newer version of one that is. */
+    byte[] otherLibrary(String... code) throws IOException {
+        Path folder = compile("other", code);
+        compiled.remove(folder);
+        return zip(filesIn(folder, ""));
     }
 
     /** Adds the real library that the class is from. */

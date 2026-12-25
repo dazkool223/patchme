@@ -16,8 +16,8 @@ final class ReachabilityCheck {
     }
 
     /** @throws AnalysisException if the file is not safe to read */
-    static List<Finding> addTo(List<Finding> findings, Path file, DataSources sources, DepsDevClient depsDev,
-            Limits limits, boolean handChecked) {
+    static List<Finding> addTo(List<Finding> findings, Path file, DataSources sources,
+            MavenCentral mavenCentral, DepsDevClient depsDev, Limits limits, boolean handChecked) {
         if (findings.isEmpty()) {
             return findings;
         }
@@ -32,7 +32,7 @@ final class ReachabilityCheck {
             if (!paths.hasEndpoints()) {
                 return all(findings, "No Spring endpoints were found in the application");
             }
-            MethodLookup lookup = new MethodLookup(sources, depsDev, code, limits, handChecked);
+            MethodLookup lookup = new MethodLookup(sources, mavenCentral, depsDev, code, limits, handChecked);
             List<VulnerableMethods> methods = Parallel.map(findings, lookup::of);
             Map<Set<VulnerableMethod>, Reachability> verdicts = paths.find(methods.stream()
                     .filter(m -> m.missing() == null).map(VulnerableMethods::methods).collect(Collectors.toSet()));

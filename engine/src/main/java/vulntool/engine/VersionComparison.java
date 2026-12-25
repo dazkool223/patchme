@@ -43,7 +43,8 @@ final class VersionComparison {
         return changed;
     }
 
-    private static Map<String, byte[]> classesIn(byte[] jar, Limits limits) throws IOException {
+    /** Class files by their name in the JAR. */
+    static Map<String, byte[]> classesIn(byte[] jar, Limits limits) throws IOException {
         Map<String, byte[]> classes = new HashMap<>();
         long unpacked = 0;
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(jar))) {

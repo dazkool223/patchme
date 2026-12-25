@@ -150,7 +150,7 @@ final class UpgradePlanner {
                 allChecked ? left.values().stream().flatMap(Collection::stream).distinct().toList() : null,
                 Instructions.how(packages, declared, to, published, tool),
                 tool == BuildTool.GRADLE ? null : Instructions.maven(packages, to),
-                tool == BuildTool.MAVEN ? null : Instructions.gradle(packages, to));
+                tool == BuildTool.MAVEN ? null : Instructions.gradle(packages, to), null);
     }
 
     /** Empty if OSV could not be asked. */

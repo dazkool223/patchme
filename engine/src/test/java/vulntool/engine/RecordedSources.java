@@ -30,6 +30,7 @@ public class RecordedSources implements AutoCloseable {
     private final Map<String, List<String>> packagesBySha1 = new ConcurrentHashMap<>();
     private final Map<String, byte[]> files = new ConcurrentHashMap<>();
     private final java.util.Queue<String> asked = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private final java.util.Queue<String> askedFor = new java.util.concurrent.ConcurrentLinkedQueue<>();
     private final HttpServer server;
 
     public RecordedSources() throws IOException {
@@ -108,8 +109,14 @@ public class RecordedSources implements AutoCloseable {
         return asked.stream().filter(path::equals).count();
     }
 
+    /** How often one file has been asked for. */
+    long requestsFor(String file) {
+        return askedFor.stream().filter(file::equals).count();
+    }
+
     private void send(HttpExchange exchange, byte[] body) throws IOException {
         asked.add(exchange.getHttpContext().getPath());
+        askedFor.add(exchange.getRequestURI().getPath());
         try (exchange) {
             boolean isBroken = broken.contains(exchange.getHttpContext().getPath());
             if (body == null || isBroken) {

@@ -25,7 +25,7 @@ final class MethodLookup {
     private static final int MOST_COMMITS = 5;
 
     private final JsonHttp github = new JsonHttp("GitHub");
-    private final JsonHttp mavenCentral = new JsonHttp("Maven Central");
+    private final MavenCentral mavenCentral;
     private final DataSources sources;
     private final DepsDevClient depsDev;
     private final AppCode code;
@@ -33,8 +33,10 @@ final class MethodLookup {
     private final boolean handChecked;
     private final Map<MavenPackage, Set<VulnerableMethod>> comparisons = new ConcurrentHashMap<>();
 
-    MethodLookup(DataSources sources, DepsDevClient depsDev, AppCode code, Limits limits, boolean handChecked) {
+    MethodLookup(DataSources sources, MavenCentral mavenCentral, DepsDevClient depsDev, AppCode code, Limits limits,
+            boolean handChecked) {
         this.sources = sources;
+        this.mavenCentral = mavenCentral;
         this.depsDev = depsDev;
         this.code = code;
         this.limits = limits;
@@ -101,17 +103,12 @@ final class MethodLookup {
         String before = versions.stream().filter(v -> !UpgradePlanner.isPreRelease(v))
                 .map(ComparableVersion::new).filter(v -> v.compareTo(fix) < 0)
                 .max(ComparableVersion::compareTo).map(ComparableVersion::toString).orElse(inUse.version());
-        byte[] old = jarOf(fixed.at(before));
-        byte[] latest = old == null ? null : jarOf(fixed);
+        byte[] old = mavenCentral.jarOf(fixed.at(before));
+        byte[] latest = old == null ? null : mavenCentral.jarOf(fixed);
         try {
             return latest == null ? Set.of() : VersionComparison.changed(old, latest, limits);
         } catch (IOException | IllegalArgumentException e) {
             return Set.of();
         }
-    }
-
-    private byte[] jarOf(MavenPackage library) {
-        return mavenCentral.download(URI.create(sources.mavenCentral() + "/" + library.group().replace('.', '/') + "/"
-                + library.artifact() + "/" + library.version() + "/" + library.artifact() + "-" + library.version() + ".jar"));
     }
 }

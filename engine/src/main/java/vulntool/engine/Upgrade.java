@@ -17,6 +17,7 @@ import java.util.List;
  * @param how what to do
  * @param maven what to add to pom.xml, or null if there is nothing to add or the project uses Gradle
  * @param gradle what to add to build.gradle, or null if there is nothing to add or the project uses Maven
+ * @param codeCheck what it breaks, or null until that has been looked for
  */
 record Upgrade(
         int id,
@@ -31,11 +32,17 @@ record Upgrade(
         List<String> stillAffectedBy,
         String how,
         @JsonInclude(JsonInclude.Include.NON_NULL) String maven,
-        @JsonInclude(JsonInclude.Include.NON_NULL) String gradle) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) String gradle,
+        CodeCheck codeCheck) {
     Upgrade numbered(int newId, Integer newAfter) {
         String newHow = newAfter == null ? how : Instructions.afterSpringBoot(newAfter) + how;
         return new Upgrade(newId, newAfter, packages, from, to, published, newMajorVersion, declared, fixes,
-                stillAffectedBy, newHow, maven, gradle);
+                stillAffectedBy, newHow, maven, gradle, codeCheck);
+    }
+
+    Upgrade withCodeCheck(CodeCheck found) {
+        return new Upgrade(id, after, packages, from, to, published, newMajorVersion, declared, fixes,
+                stillAffectedBy, how, maven, gradle, found);
     }
 
     @JsonIgnore

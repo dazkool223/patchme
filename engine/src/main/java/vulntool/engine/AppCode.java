@@ -187,6 +187,45 @@ final class AppCode implements AutoCloseable {
         return configured;
     }
 
+    /** Those of the application itself. */
+    List<ClassNode> applicationClasses() {
+        return applicationFiles(".class").stream().map(file -> {
+            ClassNode type = new ClassNode();
+            new ClassReader(file).accept(type, ClassReader.SKIP_FRAMES);
+            return type;
+        }).toList();
+    }
+
+    /** Names of the classes in a library, with slashes, or null if no file has its usual name. */
+    List<String> classesOf(MavenPackage library) {
+        return libraries.stream().filter(l -> l.fileName().equals(fileNameOf(library))).findFirst()
+                .map(classesByFolder::get).orElse(null);
+    }
+
+    /**
+     * From the application, its libraries or the JDK. Null if none of them has it.
+     *
+     * @param className with slashes
+     * @param without libraries to leave out
+     */
+    byte[] classFile(String className, Set<MavenPackage> without) {
+        try {
+            Path own = classes.resolve(className + ".class");
+            if (Files.exists(own)) {
+                return Files.readAllBytes(own);
+            }
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return librariesByClass.getOrDefault(className, List.of()).stream()
+                .filter(l -> without.stream().noneMatch(w -> l.fileName().equals(fileNameOf(w)))).findFirst()
+                .map(l -> bytes(l, className)).orElseGet(() -> UpgradeCheck.jdkClass(className));
+    }
+
+    private static String fileNameOf(MavenPackage library) {
+        return library.artifact() + "-" + library.version() + ".jar";
+    }
+
     /** Whether two classes are in the same library, or both in the application's own classes. */
     boolean isSameLibrary(String className, String other) {
         return librariesByClass.getOrDefault(className.replace('.', '/'), List.of())
