@@ -1,38 +1,90 @@
 # patchme
 
-Dependency scanners give a Spring Boot application a long list of CVEs. patchme helps to decide which to fix first, and what that will take:
+Scan your built Spring Boot application and see which vulnerable dependencies to fix first, and what the fix will take.
 
-1. **Ranks** them: known to be exploited (CISA KEV), then likely to be exploited (EPSS), then severity.
-2. **Shows whether an endpoint reaches the vulnerable method**, with the call path, and whether a Spring Security rule makes that endpoint public.
-3. **Shows which of your own calls break** when you upgrade to the fixed version, with the old and new signatures.
+- **What to fix first.** Vulnerabilities are ordered by known exploitation (CISA KEV), then the chance of exploitation (EPSS), then severity.
+- **Whether your code reaches it.** You see the call path from your HTTP endpoint to the vulnerable method, and whether that endpoint is public.
+- **What the upgrade breaks.** You see which of your own methods no longer compile with the fixed version, and the new signatures.
 
-It reads the built JAR and never runs it. There is no AI in it.
+patchme reads your JAR and never runs it. It needs no account and uses no AI.
 
-![Scanning a sample application, then reading the call path and what the upgrade breaks](docs/demo.gif)
+![Scanning an application, then reading the call path and what the upgrade breaks](docs/demo.gif)
 
-## Try it
+## What it can do
 
-You need Java 17 or newer. Download the zip from [Releases](../../releases/latest), unpack it and add the folder to your `PATH`. Then build your application and run:
+**Find vulnerabilities**
+- Reads Spring Boot JARs and WARs built with Maven or Gradle, and CycloneDX SBOMs in JSON.
+- Checks every library it can identify, also those that other libraries bring in, and lists the ones it could not check.
+- Orders the vulnerabilities and gives the reason for each place in the order.
+
+**Trace call paths**
+- Starts from your endpoints: annotated controllers and functional routes.
+- Follows injected beans, interfaces, lambdas and calls from one library into another.
+- Shows the full path from the endpoint to the vulnerable method.
+- Says whether the endpoint is public or protected, for common Spring Security rules.
+
+**Plan the upgrade**
+- Suggests a fixed version, and the lines for `pom.xml` or `build.gradle`.
+- Puts upgrades in order, because a newer Spring Boot can fix several libraries at once.
+- Says if the new version still has other known vulnerabilities, or is a new major version.
+
+**Check what the upgrade breaks**
+- Finds removed or changed methods, fields and classes that your code uses, new methods you must implement, and new checked exceptions.
+- Gives the class, method and line in your code, with the old and new signatures.
+- For Spring Boot, also checks the libraries whose versions it sets.
+
+It does not change your project, prove that a vulnerability can be exploited, or detect changes in behaviour.
+
+## Install
+
+You need Java 17 or newer, 3 GB of free memory and an internet connection.
+
+1. Download the patchme zip from [Releases](../../releases) and unpack it.
+2. Open a terminal in the unpacked folder, and add that folder to the `PATH` of the terminal:
+
+   Windows (PowerShell):
+   ```powershell
+   $env:PATH = "$PWD;$env:PATH"
+   ```
+   macOS or Linux:
+   ```sh
+   export PATH="$PWD:$PATH"
+   ```
+3. Check that it works:
+   ```
+   patchme --version
+   ```
+
+The `PATH` is only set for that terminal. To keep it, add the folder in your system settings or shell profile.
+
+## Scan your application
+
+Build your project as you normally do, and give patchme the Spring Boot JAR or WAR:
 
 ```
-patchme scan your-app.jar > report.json
+patchme scan target/your-app.jar > report.json
 ```
 
-`patchme help scan` shows the options. Without the `PATH`, `java -Xmx3g -jar patchme.jar scan your-app.jar` does the same.
+With Gradle, the JAR is in `build/libs`. A small application takes one to two minutes.
 
-A scan of a small application takes one to two minutes on a laptop with 16 cores.
+## Read the report
 
-It takes a Spring Boot JAR or WAR, from Maven or Gradle. A CycloneDX SBOM in JSON works too, but then there are no call paths and no upgrade check, because those need the code.
+The report is JSON, with the most urgent vulnerability first. To list those that your endpoints reach:
 
-To build patchme itself, run `./mvnw package` and add the `bin` folder to your `PATH`.
+Windows (PowerShell):
+```powershell
+$report = Get-Content report.json | ConvertFrom-Json
+$report.findings | where { $_.reachability.verdict -eq 'Reachable' } | select package, version, fixedVersion, summary
+```
 
-## What leaves your machine
+macOS or Linux, with [jq](https://jqlang.org):
+```sh
+jq '.findings[] | select(.reachability.verdict == "Reachable") | {package, version, fixedVersion, summary}' report.json
+```
 
-Your JAR stays where it is. Names and versions of dependencies go to api.osv.dev, CVE ids to api.first.org, and names of vulnerable libraries and checksums of unidentified ones to api.deps.dev. Fixes are read from github.com and library versions from repo1.maven.org.
+### A vulnerability
 
-## The report
-
-Part of the [sample report](docs/sample-report.json), of a [sample application](benchmark/apps/old-office) with old libraries:
+Each entry in `findings` is one vulnerability in one library. This one is shortened from the [sample report](docs/sample-report.json):
 
 ```json
 {
@@ -41,9 +93,11 @@ Part of the [sample report](docs/sample-report.json), of a [sample application](
   "package" : "org.yaml:snakeyaml",
   "version" : "1.33",
   "fixedVersion" : "2.0",
+  "upgrade" : 8,
   "reachability" : {
     "verdict" : "Reachable",
     "endpoint" : "POST /documents/settings",
+    "exposure" : "Unknown",
     "callPath" : [
       "bench.Documents.settings",
       "org.yaml.snakeyaml.Yaml.load",
@@ -54,7 +108,23 @@ Part of the [sample report](docs/sample-report.json), of a [sample application](
 }
 ```
 
-And one of the four places in that application that do not compile with the fixed version:
+| Verdict | What it means |
+|---|---|
+| Reachable | An endpoint can call the vulnerable method. Look at these first. It does not prove that the vulnerability can be exploited. |
+| No path found | No call path was seen. That lowers the urgency, but does not prove there is none. |
+| Unknown | patchme cannot tell, and `reason` says why. Go by the priority. |
+
+Expect many Unknown verdicts, mostly for Tomcat and Spring itself, because those run around your endpoints: 100 of 105 in the sample report.
+
+`exposure` is Public or Protected if a Spring Security rule says so, and otherwise Unknown.
+
+### The upgrade
+
+`upgrade` is the `id` of an entry in `upgrades`. That entry has:
+
+- `how`: what to do, and what to upgrade before it.
+- `maven` or `gradle`: the lines to add to your build file, also for libraries you do not declare yourself.
+- `codeCheck`: which of your methods no longer compile. For example:
 
 ```json
 {
@@ -67,45 +137,50 @@ And one of the four places in that application that do not compile with the fixe
 }
 ```
 
-Each upgrade also has the lines to add to `pom.xml` or `build.gradle`, including for libraries that you do not declare yourself.
+Changes in behaviour are not detected, so run your tests after every upgrade. Then build and scan again.
 
-A verdict is one of:
+### What was not checked
 
-- **Reachable**: there is a call path from an endpoint to the vulnerable method. That does not prove it can be exploited.
-- **No path found**: no path was seen. That does not prove there is none, for example through reflection in a library.
-- **Unknown**: with the reason. Expect many of these: 100 of the 105 vulnerabilities in the sample report, mostly in Tomcat and Spring, which run around your endpoints.
+`notChecked` lists the libraries that could not be checked, and `warnings` says what else went wrong. Look at both before you trust a short report. If a warning is about a failed lookup, scan again later.
 
-## How well it works
+## What leaves your machine
 
-Measured on small sample applications that were written for this, so real ones can give other figures.
+Your JAR and your code stay on your machine. patchme does send:
 
-**Verdicts**, for 49 vulnerabilities with a known answer:
+| To | What |
+|---|---|
+| api.osv.dev | Names and versions of your dependencies |
+| api.first.org | Ids of the CVEs found |
+| api.deps.dev | Names of vulnerable libraries, and checksums of JARs that do not say what they are |
 
-| | Correct | Wrong | Unknown |
-|---|---|---|---|
-| Vulnerable methods found automatically | 18 | 9 | 22 |
-| With the list of methods checked by hand | 43 | 0 | 6 |
+It also downloads the list of exploited vulnerabilities from CISA, fixes from github.com and library versions from repo1.maven.org.
 
-Expect the first row for your application, unless its vulnerabilities happen to be on that short list. All 9 wrong verdicts were false alarms; no reachable method was called unreachable.
+## How far to trust it
 
-**Upgrade check**, for 133 suggested upgrades, against what the compiler says:
+These figures are from small sample applications made for testing patchme. Expect lower ones for your application.
 
-| | Places that break | Predicted | False alarms |
-|---|---|---|---|
-| Single libraries | 58 | 56 | 0 |
-| Spring Boot as a whole | 14 | 13 | 0 |
+- **Verdicts:** of 49 vulnerabilities with a known answer, patchme gets 18 right, gives 9 false alarms and answers Unknown for 22. For a short list of well-known vulnerabilities, the vulnerable method was checked by hand. With that list, which is on by default, it gets 43 right and none wrong. It never said "No path found" for a method that can be reached.
+- **Upgrades:** over 133 upgrades, it predicted 69 of the 72 places that no longer compile, without false alarms. It was improved on these same applications.
 
-The first run was worse, with 52 of 58 and 0 of 14, and led to fixes in patchme. These figures are for the same applications after that, so they are on the high side.
+`methodsFrom` in the report says how the vulnerable method was found. If `approximate` is true, check the advisory before you rely on the verdict.
 
-[How this was measured](benchmark/README.md), and the full results for [verdicts](benchmark/RESULTS.md) and [upgrades](benchmark/UPGRADES.md).
+The details are in [how this was measured](benchmark/README.md), and in the results for [verdicts](benchmark/RESULTS.md) and [upgrades](benchmark/UPGRADES.md).
 
-## Limits
+## Good to know
 
-- Java and Spring Boot only.
-- The upgrade check finds what no longer compiles. It does not find changes in behaviour, so run your tests after every upgrade.
-- Many advisories do not name the vulnerable method. patchme then takes it from the fix commit, or compares the versions before and after the fix. The report says which, and marks the second as approximate.
-- Only common Spring Security rules are understood. For the rest, the exposure of an endpoint is Unknown.
+- Only Java and Spring Boot are supported.
+- A CycloneDX SBOM in JSON works in place of a JAR. Then you get the ranking and the upgrades, but no call paths and no check of your code.
+- `patchme help scan` shows all options.
+- If your system cannot run the `patchme` file, use `java -Xmx3g -jar patchme.jar scan your-app.jar`.
+
+## Build it yourself
+
+```
+./mvnw package
+```
+
+Then add the `bin` folder to your `PATH`.
 
 ## Credits
 
-Vulnerability data comes from [OSV](https://osv.dev) and the [GitHub Advisory Database](https://github.com/github/advisory-database) (CC-BY 4.0), [EPSS](https://www.first.org/epss) by FIRST, and the [CISA KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog). Call graphs are built with [SootUp](https://github.com/soot-oss/SootUp) (LGPL 2.1). See [THIRD-PARTY.md](THIRD-PARTY.md) for everything else.
+Vulnerability data comes from [OSV](https://osv.dev) and the [GitHub Advisory Database](https://github.com/github/advisory-database) (CC-BY 4.0), [EPSS](https://www.first.org/epss) by FIRST, and the [CISA KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog). Call graphs are built with [SootUp](https://github.com/soot-oss/SootUp) (LGPL 2.1). See [THIRD-PARTY.md](THIRD-PARTY.md) for the other libraries and sources.
