@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.maven.artifact.versioning.ComparableVersion;
 import vulntool.engine.JsonHttp.LookupException;
@@ -25,6 +26,9 @@ final class UpgradePlanner {
     private static final int MOST_STEPS = 5;
     private static final Pattern PRE_RELEASE =
             Pattern.compile("(?i).*[.-](alpha|beta|rc|cr|m|milestone|pre|preview|snapshot)[.-]?\\d*$");
+
+    /** For one kind of Java, such as 32.0.0-jre and 32.0.0-android of Guava, or 12.2.0.jre11 of a database driver. */
+    private static final Pattern VARIANT = Pattern.compile("(?i)[.-](android|(?:jre|jdk)\\d*)$");
 
     private final OsvClient osv;
     private final DepsDevClient depsDev;
@@ -115,15 +119,19 @@ final class UpgradePlanner {
         return to;
     }
 
-    /** The lowest version from the given one up, in its major version, that all the packages were published in. */
+    /**
+     * The lowest version from the given one up, in its major version, that all the packages were published in. Null if
+     * there is none of the variant in use: an advisory may only name another one.
+     */
     private String publishedFrom(List<MavenPackage> packages, String lowest) {
         List<List<String>> known = packages.stream().map(this::versionsOf).flatMap(Optional::stream).toList();
+        String inUse = packages.get(0).version();
         if (known.isEmpty()) {
-            return lowest;
+            return isVariantFor(inUse, lowest) ? lowest : null;
         }
         return known.get(0).stream()
                 .filter(v -> major(v).equals(major(lowest)) && compare(v, lowest) >= 0)
-                .filter(v -> v.equals(lowest) || !isPreRelease(v))
+                .filter(v -> v.equals(lowest) || !isPreRelease(v)).filter(v -> isVariantFor(inUse, v))
                 .filter(v -> known.stream().allMatch(list -> list.contains(v)))
                 .min(UpgradePlanner::compare).orElse(null);
     }
@@ -180,7 +188,20 @@ final class UpgradePlanner {
     }
 
     static boolean isPreRelease(String version) {
-        return PRE_RELEASE.matcher(version).matches();
+        return PRE_RELEASE.matcher(VARIANT.matcher(version).replaceFirst("")).matches();
+    }
+
+    /** Whether a version can replace the one in use. The applications are for servers, so Android is never a guess. */
+    private static boolean isVariantFor(String inUse, String version) {
+        String variant = variantOf(version);
+        String wanted = variantOf(inUse);
+        return variant == null || (wanted == null ? !variant.equals("android") : variant.equals(wanted));
+    }
+
+    /** Null if a version is for any Java. */
+    private static String variantOf(String version) {
+        Matcher variant = VARIANT.matcher(version);
+        return variant.find() ? variant.group(1).toLowerCase() : null;
     }
 
     private static String highestFix(List<Finding> findings) {

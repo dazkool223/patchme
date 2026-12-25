@@ -323,6 +323,38 @@ class UpgradeTest {
         assertThat(upgrades).allMatch(u -> u.has("maven"));
     }
 
+    /** Guava has two of each version, such as 32.0.0-jre and 32.0.0-android, and an advisory can name the other one. */
+    @Test
+    void keepsTheVariantInUse(@TempDir Path dir) throws Exception {
+        String variants = "org.example:variants:";
+        sources.publishVersions(variants + "1.4-jre", variants + "1.5-rc1-jre", variants + "1.5-android",
+                variants + "1.5-jre", variants + "1.6-android", variants + "1.6-jre");
+
+        assertThat(upgradesOfVariants("1.0-jre", dir)).containsExactly("1.5-jre");
+        assertThat(upgradesOfVariants("1.0-android", dir)).containsExactly("1.5-android");
+        assertThat(upgradesOfVariants("1.0", dir)).as("from before there were variants").containsExactly("1.5-jre");
+    }
+
+    @Test
+    void doesNotSuggestAnotherVariant(@TempDir Path dir) throws Exception {
+        sources.publishVersions("org.example:variants:1.5-android");
+        assertThat(upgradesOfVariants("1.0-jre", dir)).isEmpty();
+
+        sources.breakPath("/deps");
+        assertThat(upgradesOfVariants("1.0-jre", dir)).isEmpty();
+        assertThat(upgradesOfVariants("1.0-android", dir)).containsExactly("1.5-android");
+    }
+
+    private List<String> upgradesOfVariants(String version, Path dir) throws Exception {
+        Path sbom = Files.writeString(dir.resolve("sbom.json"), """
+                {"bomFormat":"CycloneDX","specVersion":"1.6","components":[
+                  {"type":"library","name":"variants","purl":"pkg:maven/org.example/variants@%s"}]}
+                """.formatted(version));
+        JsonNode report = new ObjectMapper().readTree(new Engine(sources.sources()).analyze(sbom));
+        assertThat(report.path("findings")).hasSize(1);
+        return StreamSupport.stream(report.path("upgrades").spliterator(), false).map(u -> u.path("to").asText()).toList();
+    }
+
     private JsonNode reportFor(String sbom) throws Exception {
         Path file = Path.of(UpgradeTest.class.getResource("/sbom/" + sbom + ".json").toURI());
         return new ObjectMapper().readTree(new Engine(sources.sources()).analyze(file));

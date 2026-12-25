@@ -1,0 +1,1 @@
+{"vulns":[{"id":"TEST-VARIANTS","summary":"Hand-written, not a real advisory. Like those of Guava, it only names the Android variant","affected":[{"package":{"ecosystem":"Maven","name":"org.example:variants"},"ranges":[{"type":"ECOSYSTEM","events":[{"introduced":"0"},{"fixed":"1.5-android"}]}]}]}]}
