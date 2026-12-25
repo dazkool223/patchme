@@ -26,6 +26,7 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.ClassNode;
 
 /**
  * The classes in a Spring Boot JAR or WAR: its own and those of its libraries. The JAR is only read: nothing in it is
@@ -59,6 +60,8 @@ final class AppCode implements AutoCloseable {
     private Set<Library> usedBySpring;
     private final Set<String> components = new TreeSet<>();
     private final Set<String> configured = new TreeSet<>();
+    private final List<byte[]> usesSecurity = new ArrayList<>();
+    private boolean foundBeans;
 
     private AppCode(List<String> unreadable) {
         this.unreadable = unreadable;
@@ -190,21 +193,77 @@ final class AppCode implements AutoCloseable {
     }
 
     private void findBeans() {
-        if (!components.isEmpty() || !configured.isEmpty()) {
+        if (foundBeans) {
             return;
+        }
+        foundBeans = true;
+        for (byte[] type : applicationFiles(".class")) {
+            addIfItUsesSecurity(type);
         }
         for (Library library : libraries) {
             for (String name : classesByFolder.get(library)) {
                 byte[] type = bytes(library, name);
                 // Most classes have nothing to do with Spring, and this is faster than reading them.
-                if (contains(type, SPRING.getBytes(StandardCharsets.ISO_8859_1))) {
+                if (contains(type, SPRING)) {
+                    if (!name.startsWith(SPRING)) {
+                        addIfItUsesSecurity(type);
+                    }
                     new ClassReader(type).accept(new BeanFinder(name), ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
                 }
             }
         }
     }
 
-    private static boolean contains(byte[] bytes, byte[] wanted) {
+    private void addIfItUsesSecurity(byte[] type) {
+        if (contains(type, SPRING + "security/") || contains(type, "PathMatchConfigurer")) {
+            usesSecurity.add(type);
+        }
+    }
+
+    private List<byte[]> applicationFiles(String ending) {
+        try (Stream<Path> files = Files.walk(classes)) {
+            List<byte[]> found = new ArrayList<>();
+            for (Path file : files.filter(f -> f.toString().endsWith(ending)).sorted().toList()) {
+                found.add(Files.readAllBytes(file));
+            }
+            return found;
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    /** Those outside Spring that use Spring Security. */
+    List<ClassNode> securityClasses() {
+        findBeans();
+        return usesSecurity.stream().map(type -> {
+            ClassNode node = new ClassNode();
+            new ClassReader(type).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            return node;
+        }).toList();
+    }
+
+    /** @param className with slashes, of Spring Security or PathMatchConfigurer */
+    boolean mentionsOutsideSpring(String className) {
+        findBeans();
+        return usesSecurity.stream().anyMatch(type -> contains(type, className));
+    }
+
+    /** @param className with slashes */
+    boolean hasLibraryClass(String className) {
+        return librariesByClass.containsKey(className);
+    }
+
+    /** Whether Spring Boot sets up Spring Security, and neither the code nor the settings mention that they stop it. */
+    boolean usesSpringBootSecurity() {
+        String name = "SecurityAutoConfiguration";
+        return librariesByClass.keySet().stream()
+                .anyMatch(c -> c.startsWith(SPRING + "boot/") && c.endsWith("/" + name))
+                && Stream.of(".class", ".properties", ".yml", ".yaml").flatMap(e -> applicationFiles(e).stream())
+                        .noneMatch(file -> contains(file, name));
+    }
+
+    private static boolean contains(byte[] bytes, String text) {
+        byte[] wanted = text.getBytes(StandardCharsets.ISO_8859_1);
         for (int i = 0; i <= bytes.length - wanted.length; i++) {
             if (bytes[i] == wanted[0] && Arrays.equals(bytes, i, i + wanted.length, wanted, 0, wanted.length)) {
                 return true;

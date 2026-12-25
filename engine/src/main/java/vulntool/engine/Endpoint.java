@@ -22,9 +22,15 @@ import sootup.java.core.views.JavaView;
 /**
  * An HTTP route that the application handles.
  *
- * @param route such as GET /orders/{id}, or ANY if the method is not limited
+ * @param route such as GET /orders/{id}, or ANY if the method is not limited. The first if there are several
+ * @param verbs empty if the method is not limited or not known
+ * @param paths empty if they are not known
+ * @param hasSecurityAnnotation whether an annotation says who may use it
  */
-record Endpoint(String route, MethodSignature method) {
+record Endpoint(String route, MethodSignature method, List<String> verbs, List<String> paths,
+        boolean hasSecurityAnnotation) {
+    private static final Set<String> SECURITY_ANNOTATIONS =
+            Set.of("PreAuthorize", "PostAuthorize", "Secured", "RolesAllowed", "DenyAll");
     private static final String PACKAGE = "org.springframework.web.bind.annotation.";
     private static final List<String> MAPPINGS = List.of(
             "GetMapping", "PostMapping", "PutMapping", "DeleteMapping", "PatchMapping", "RequestMapping");
@@ -40,7 +46,9 @@ record Endpoint(String route, MethodSignature method) {
         List<JavaSootClass> types = Beans.supertypes(view, controller.getType()).stream()
                 .filter(type -> !type.getFullyQualifiedName().startsWith("java."))
                 .flatMap(type -> view.getClass(type).stream()).toList();
-        String prefix = types.stream().flatMap(Endpoint::mapping).map(Endpoint::pathOf).findFirst().orElse("");
+        List<String> prefixes = types.stream().flatMap(Endpoint::mapping).map(Endpoint::pathsOf).findFirst()
+                .orElse(List.of(""));
+        boolean isGuarded = types.stream().anyMatch(type -> hasSecurityAnnotation(type, view));
         List<Endpoint> endpoints = new ArrayList<>();
         List<JavaSootMethod> seen = new ArrayList<>();
         for (JavaSootClass type : types) {
@@ -51,10 +59,16 @@ record Endpoint(String route, MethodSignature method) {
                     continue;
                 }
                 seen.add(method);
-                Stream.concat(Stream.of(method), types.stream().flatMap(t -> t.getMethods().stream())
-                                .filter(m -> CallbackGraph.isSame(m, method)))
-                        .flatMap(Endpoint::mapping).findFirst().ifPresent(mapping -> endpoints.add(new Endpoint(
-                                verbOf(mapping) + " " + join(prefix, pathOf(mapping)), method.getSignature())));
+                List<JavaSootMethod> declarations = Stream.concat(Stream.of(method), types.stream()
+                        .flatMap(t -> t.getMethods().stream()).filter(m -> CallbackGraph.isSame(m, method))).toList();
+                declarations.stream().flatMap(Endpoint::mapping).findFirst().ifPresent(mapping -> {
+                    List<String> verbs = verbsOf(mapping);
+                    List<String> paths = prefixes.stream()
+                            .flatMap(prefix -> pathsOf(mapping).stream().map(path -> join(prefix, path))).toList();
+                    endpoints.add(new Endpoint((verbs.isEmpty() ? "ANY" : verbs.get(0)) + " " + paths.get(0),
+                            method.getSignature(), verbs, paths,
+                            isGuarded || declarations.stream().anyMatch(m -> hasSecurityAnnotation(m, view))));
+                });
             }
         }
         return endpoints.stream();
@@ -72,7 +86,7 @@ record Endpoint(String route, MethodSignature method) {
                 .filter(lambda -> HANDLERS.contains(lambda.getMethodSignature().getType().toString()))
                 .flatMap(lambda -> DynamicInvokeResolver.bootstrapMethodHandles().resolve(lambda).stream())
                 .map(target -> new Endpoint("Functional route " + method.getDeclClassType().getFullyQualifiedName() + "."
-                        + (target.method().getName().startsWith("lambda$") ? method.getName() : target.method().getName()), target.method()));
+                        + (target.method().getName().startsWith("lambda$") ? method.getName() : target.method().getName()), target.method(), List.of(), List.of(), false));
     }
 
     private static Stream<AnnotationUsage> mapping(HasAnnotation annotated) {
@@ -86,26 +100,42 @@ record Endpoint(String route, MethodSignature method) {
         return found.build();
     }
 
-    private static String verbOf(AnnotationUsage mapping) {
-        String name = mapping.getAnnotation().getClassName();
-        if (!name.equals("RequestMapping")) {
-            return name.replace("Mapping", "").toUpperCase(Locale.ROOT);
+    /** Also if it is on an annotation that the application made itself. */
+    private static boolean hasSecurityAnnotation(HasAnnotation annotated, JavaView view) {
+        for (AnnotationUsage annotation : annotated.getAnnotations()) {
+            if (SECURITY_ANNOTATIONS.contains(annotation.getAnnotation().getClassName())) {
+                return true;
+            }
+            for (JavaSootClass type : view.getClass(annotation.getAnnotation()).stream().toList()) {
+                for (AnnotationUsage inherited : type.getAnnotations()) {
+                    if (SECURITY_ANNOTATIONS.contains(inherited.getAnnotation().getClassName())) {
+                        return true;
+                    }
+                }
+            }
         }
-        return first(mapping.getValues(), "method") instanceof EnumConstant verb ? verb.getValue() : "ANY";
+        return false;
     }
 
-    private static String pathOf(AnnotationUsage mapping) {
-        Object path = first(mapping.getValues(), "value");
-        if (path == null) {
-            path = first(mapping.getValues(), "path");
+    private static List<String> verbsOf(AnnotationUsage mapping) {
+        String name = mapping.getAnnotation().getClassName();
+        if (!name.equals("RequestMapping")) {
+            return List.of(name.replace("Mapping", "").toUpperCase(Locale.ROOT));
         }
-        return path instanceof StringConstant text ? text.getValue() : "";
+        return all(mapping.getValues(), "method").filter(EnumConstant.class::isInstance)
+                .map(verb -> ((EnumConstant) verb).getValue()).toList();
+    }
+
+    private static List<String> pathsOf(AnnotationUsage mapping) {
+        List<String> paths = Stream.concat(all(mapping.getValues(), "value"), all(mapping.getValues(), "path"))
+                .filter(StringConstant.class::isInstance).map(path -> ((StringConstant) path).getValue()).toList();
+        return paths.isEmpty() ? List.of("") : paths;
     }
 
     /** A list, or one value where the source left out the braces. */
-    private static Object first(Map<String, Object> values, String name) {
+    private static Stream<?> all(Map<String, Object> values, String name) {
         Object value = values.get(name);
-        return value instanceof List<?> list ? list.stream().findFirst().orElse(null) : value;
+        return value instanceof List<?> list ? list.stream() : Stream.ofNullable(value);
     }
 
     private static String join(String prefix, String path) {

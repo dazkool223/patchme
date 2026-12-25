@@ -45,7 +45,7 @@ final class TestJar {
         for (String name : List.of("RestController", "RequestMapping", "GetMapping")) {
             spring.add(annotation("web.bind.annotation", name));
         }
-        for (String name : List.of("Bean", "Configuration")) {
+        for (String name : List.of("Bean", "Configuration", "Profile")) {
             spring.add(annotation("context.annotation", name));
         }
         for (String name : List.of("Component", "Service")) {

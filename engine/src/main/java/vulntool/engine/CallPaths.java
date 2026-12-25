@@ -45,7 +45,9 @@ final class CallPaths {
             "java.lang.invoke.MethodHandle.invokeWithArguments");
 
     private final JavaView view;
+    /** Most exposed first, because the first one with a Call path is the one that is reported. */
     private final List<Endpoint> endpoints;
+    private final SecurityRules security;
     /** Of the application itself and of the components in libraries, such as its other modules. */
     private final List<JavaSootClass> own;
     private final Set<ClassType> created = new HashSet<>();
@@ -55,12 +57,14 @@ final class CallPaths {
     private CallPaths(JavaView view, List<JavaSootClass> application, AppCode code) {
         this.view = view;
         this.code = code;
+        this.security = SecurityRules.in(code);
         this.own = Stream.concat(application.stream(), code.components().stream()
                 .flatMap(name -> view.getClass(view.getIdentifierFactory().getClassType(name)).stream())).toList();
         Stream<Endpoint> functional =
                 own.stream().flatMap(c -> c.getMethods().stream()).flatMap(Endpoint::functionalIn);
         this.endpoints = Stream.concat(own.stream().flatMap(c -> Endpoint.in(c, view)), functional)
-                .sorted(Comparator.comparing(Endpoint::method, IN_ORDER).thenComparing(Endpoint::route)).toList();
+                .sorted(Comparator.comparing((Endpoint e) -> security.of(e).level())
+                        .thenComparing(Endpoint::method, IN_ORDER).thenComparing(Endpoint::route)).toList();
         // Spring creates them, so there may be no code that does.
         own.stream().filter(c -> !c.isInterface() && !c.isAbstract()).map(JavaSootClass::getType).forEach(created::add);
         this.runAtStart = own.stream().flatMap(c -> c.getMethods().stream())
@@ -143,7 +147,8 @@ final class CallPaths {
             }
             for (Set<VulnerableMethod> target : candidates) {
                 if (reach.includes(wanted.get(target))) {
-                    verdicts.put(target, Reachability.reachable(endpoint.route(), reach.pathTo(wanted.get(target))));
+                    verdicts.put(target, Reachability.reachable(endpoint.route(),
+                            security.of(endpoint), reach.pathTo(wanted.get(target))));
                 }
             }
         }
