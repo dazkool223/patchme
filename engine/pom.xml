@@ -22,6 +22,23 @@
       <artifactId>maven-artifact</artifactId>
       <version>${maven-artifact.version}</version>
     </dependency>
+    <!-- Reads bytecode and builds call graphs -->
+    <dependency>
+      <groupId>org.soot-oss</groupId>
+      <artifactId>sootup.java.bytecode.frontend</artifactId>
+      <version>${sootup.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.soot-oss</groupId>
+      <artifactId>sootup.callgraph</artifactId>
+      <version>${sootup.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-nop</artifactId>
+      <version>${slf4j.version}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>

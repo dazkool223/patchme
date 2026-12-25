@@ -7,6 +7,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.apache.maven.artifact.versioning.ComparableVersion;
 import vulntool.engine.JsonHttp.LookupException;
 
@@ -53,6 +57,7 @@ public class Engine {
         Threats threats = Threats.lookUp(sources, cves, gaps);
         List<Finding> findings = rank(matches, threats);
         List<Upgrade> upgrades = new UpgradePlanner(osv, depsDev).plan(findings, dependencies);
+        findings = withReachability(findings, file);
         return toJson(new Report(
                 warnings(gaps, checked.size()), pointToUpgrades(findings, upgrades), upgrades, gaps, checked));
     }
@@ -91,6 +96,19 @@ public class Engine {
         return ranked;
     }
 
+    /** Last, because it needs the most memory, and only for methods that are known. */
+    private List<Finding> withReachability(List<Finding> findings, Path file) {
+        if (!Jar.looksLikeOne(file)) {
+            return findings.stream()
+                    .map(f -> f.withReachability(Reachability.unknown("Needs the built JAR, not an SBOM"))).toList();
+        }
+        Set<VulnerableMethod> targets = findings.stream().map(Finding::vulnerableMethod).filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<VulnerableMethod, Reachability> found = CallPaths.find(file, limits, targets);
+        return findings.stream().map(f -> f.withReachability(f.vulnerableMethod() == null
+                ? Reachability.unknown("The vulnerable method is not known") : found.get(f.vulnerableMethod()))).toList();
+    }
+
     /** Of the upgrades that fix a Finding, the one to the lowest version. */
     private static List<Finding> pointToUpgrades(List<Finding> findings, List<Upgrade> upgrades) {
         return findings.stream().map(finding -> finding.withUpgrade(upgrades.stream()
@@ -125,6 +143,7 @@ public class Engine {
                     aliases(),
                     dependency,
                     FixedVersion.in(advisory, dependency),
+                    null,
                     null,
                     advisory.path("summary").asText());
         }

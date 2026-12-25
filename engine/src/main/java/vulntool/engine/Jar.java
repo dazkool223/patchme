@@ -67,6 +67,35 @@ final class Jar {
         }
     }
 
+    /**
+     * Unpacks everything once in memory, because an SBOM in the JAR lets {@link #read} skip that.
+     *
+     * @return the file names of libraries that are damaged
+     * @throws AnalysisException if the file cannot be read or is not safe to read
+     */
+    static List<String> unreadableLibraries(Path file, Limits limits) {
+        Jar jar = new Jar(file, null, limits);
+        List<String> unreadable = new ArrayList<>();
+        try (ZipFile zip = new ZipFile(file.toFile())) {
+            List<? extends ZipEntry> entries = Collections.list(zip.entries());
+            jar.checkCount(entries.size());
+            for (ZipEntry entry : entries) {
+                jar.checkPath(entry.getName());
+                byte[] content = jar.read(zip, entry);
+                if (LIBRARY.matcher(entry.getName()).matches()) {
+                    try {
+                        jar.mavenDetailsIn(content);
+                    } catch (IOException e) {
+                        unreadable.add(entry.getName().substring(entry.getName().lastIndexOf('/') + 1));
+                    }
+                }
+            }
+        } catch (IOException e) {
+            throw new AnalysisException(file + " is not a readable JAR", e);
+        }
+        return unreadable;
+    }
+
     private Dependencies read(ZipFile zip) throws IOException {
         List<? extends ZipEntry> entries = Collections.list(zip.entries());
         checkCount(entries.size());
