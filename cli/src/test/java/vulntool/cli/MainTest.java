@@ -55,6 +55,17 @@ class MainTest {
     }
 
     @Test
+    void canLeaveOutTheMethodsCheckedByHand(@TempDir Path dir) throws Exception {
+        Path sbom = dir.resolve("bom.json");
+        try (InputStream sample = MainTest.class.getResourceAsStream("/sbom/mixed.json")) {
+            Files.copy(sample, sbom);
+        }
+
+        assertThat(run("scan", "--no-hand-checked", sbom.toString())).isZero();
+        assertThat(new ObjectMapper().readTree(out.toByteArray()).path("findings")).isNotEmpty();
+    }
+
+    @Test
     void explainsAFailureWithoutAStackTrace(@TempDir Path dir) throws Exception {
         int exitCode = run("scan", dir.resolve("gone.json").toString());
 

@@ -157,14 +157,173 @@ class ReachabilityTest {
     }
 
     @Test
-    void doesNotKnowWhenTheVulnerableMethodIsNotKnown() throws Exception {
-        Path jar = Files.write(dir.resolve("app.jar"), zip(Map.of("BOOT-INF/lib/snakeyaml-1.33.jar", zip(Map.of(
-                "META-INF/maven/org.yaml/snakeyaml/pom.properties", properties("org.yaml", "snakeyaml", "1.33"))))));
+    void doesNotLookUpMethodsForAnApplicationWithoutEndpoints() throws Exception {
+        JsonNode reachability = scanWithPages("package app; class Job { }", Map.of());
 
-        assertThat(findings(jar)).isNotEmpty().allSatisfy(finding -> {
-            assertThat(finding.at("/reachability/verdict").asText()).isEqualTo("Unknown");
-            assertThat(finding.at("/reachability/reason").asText()).isEqualTo("The vulnerable method is not known");
-        });
+        assertThat(reachability.path("reason").asText()).isEqualTo("No Spring endpoints were found in the application");
+
+        assertThat(sources.requests("/github")).isZero();
+    }
+
+    @Test
+    void takesTheVulnerableMethodFromTheFixCommit() throws Exception {
+        sources.publishFile("/github/example/pages/commit/abc1234.diff", FIX);
+
+        JsonNode reachability = scanPages("pages.format(text)", Map.of());
+
+        assertThat(reachability.path("verdict").asText()).isEqualTo("Reachable");
+        assertThat(texts(reachability.path("callPath")))
+                .containsExactly("app.Web.show", "org.example.pages.Pages.format");
+        assertThat(texts(reachability.path("vulnerableMethods"))).containsExactly("org.example.pages.Pages.format");
+        assertThat(reachability.path("methodsFrom").asText()).isEqualTo("Fix commit");
+        assertThat(reachability.path("approximate").asBoolean()).isFalse();
+    }
+
+    @Test
+    void doesNotTakeMethodsThatTheFixOnlyShowsAsContext() throws Exception {
+        sources.publishFile("/github/example/pages/commit/abc1234.diff", FIX);
+
+        assertThat(scanPages("pages.count()", Map.of()).path("verdict").asText()).isEqualTo("No path found");
+    }
+
+    /** Between the version in use and the fix there can be many releases, with changes that have nothing to do with it. */
+    @Test
+    void comparesTheFixWithTheVersionJustBeforeItIfThereIsNoFixCommit() throws Exception {
+        sources.publishVersions("org.example:pages:1.0", "org.example:pages:1.5", "org.example:pages:1.6");
+        publishPages("1.5", "return text;", "return 2;");
+        publishPages("1.6", "return text.trim();", "return 2;");
+
+        JsonNode format = scanPages("pages.format(text)", Map.of());
+        assertThat(format.path("verdict").asText()).isEqualTo("Reachable");
+        assertThat(texts(format.path("vulnerableMethods"))).containsExactly("org.example.pages.Pages.format");
+        assertThat(format.path("methodsFrom").asText()).isEqualTo("Version comparison");
+        assertThat(format.path("approximate").asBoolean()).isTrue();
+
+        JsonNode count = scanPages("pages.count()", Map.of());
+        assertThat(count.path("verdict").asText()).isEqualTo("No path found");
+        assertThat(count.path("approximate").asBoolean()).isTrue();
+    }
+
+    @Test
+    void saysWhyTheVulnerableMethodCouldNotBeLookedUp() throws Exception {
+        sources.breakPath("/github");
+
+        JsonNode reachability = scanPages("pages.format(text)", Map.of());
+
+        assertThat(reachability.path("verdict").asText()).isEqualTo("Unknown");
+        assertThat(reachability.path("reason").asText())
+                .isEqualTo("The vulnerable method could not be looked up: GitHub answered 500");
+    }
+
+    /** Spring runs such libraries around the endpoints, for example to read a request. */
+    @Test
+    void doesNotKnowWhenSpringItselfUsesTheLibrary() throws Exception {
+        sources.publishFile("/github/example/pages/commit/abc1234.diff", FIX);
+        Path pages = pages("return text;", "return 1;");
+        Path support = compile("support", pages, """
+                package org.springframework.pages;
+                public class Support {
+                    Object read(String text) { return new org.example.pages.Pages().format(text); }
+                }
+                """);
+
+        JsonNode reachability = scanPages("pages.count()",
+                Map.of("BOOT-INF/lib/spring-pages-1.0.jar", zip(filesIn(support, ""))));
+
+        assertThat(reachability.path("verdict").asText()).isEqualTo("Unknown");
+        assertThat(reachability.path("reason").asText()).isEqualTo(
+                "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints");
+    }
+
+    @Test
+    void canLeaveOutTheMethodsCheckedByHand() throws Exception {
+        String application = CONTROLLER + """
+                @RestController
+                class Pages {
+                    @GetMapping("/show") Object show() {
+                        return org.apache.commons.text.StringSubstitutor.createInterpolator();
+                    }
+                }
+                """;
+
+        assertThat(scan(application).path("methodsFrom").asText()).isEqualTo("Checked by hand");
+        handChecked = false;
+        assertThat(scan(application).path("reason").asText()).isEqualTo("The vulnerable method is not known");
+    }
+
+    /** What GitHub answers for a commit. The unchanged method after format is there as context. */
+    private static final byte[] FIX = """
+            diff --git a/README.md b/README.md
+            --- a/README.md
+            +++ b/README.md
+            @@ -1 +1 @@
+            -count()
+            +count() is safe
+            diff --git a/core/src/main/java/org/example/pages/Pages.java b/core/src/main/java/org/example/pages/Pages.java
+            --- a/core/src/main/java/org/example/pages/Pages.java
+            +++ b/core/src/main/java/org/example/pages/Pages.java
+            @@ -3,7 +3,7 @@ public class Pages {
+                 public String format(String text) {
+            -        return text;
+            +        return text.trim();
+                 }
+
+                 public int count() {
+                     return 1;
+            diff --git a/core/src/test/java/org/example/pages/PagesTest.java b/core/src/test/java/org/example/pages/PagesTest.java
+            --- a/core/src/test/java/org/example/pages/PagesTest.java
+            +++ b/core/src/test/java/org/example/pages/PagesTest.java
+            @@ -9,2 +9,3 @@ void count() {
+            +        assertTrue(true);
+            """.getBytes(StandardCharsets.UTF_8);
+
+    private boolean handChecked = true;
+
+    private Path pages(String format, String count) throws IOException {
+        return compile("pages" + (format + count).hashCode(), Path.of(""), """
+                package org.example.pages;
+                public class Pages {
+                    public String format(String text) { %s }
+                    public int count() { %s }
+                }
+                """.formatted(format, count));
+    }
+
+    private void publishPages(String version, String format, String count) throws IOException {
+        sources.publishFile("/maven/org/example/pages/" + version + "/pages-" + version + ".jar",
+                zip(filesIn(pages(format, count), "")));
+    }
+
+    /** Scans an application whose only endpoint runs the call, with pages 1.0. */
+    private JsonNode scanPages(String call, Map<String, byte[]> more) throws Exception {
+        return scanWithPages(CONTROLLER + """
+                @RestController
+                class Web {
+                    private final org.example.pages.Pages pages = new org.example.pages.Pages();
+                    @GetMapping("/show") Object show(String text) { return %s; }
+                }
+                """.formatted(call), more);
+    }
+
+    private JsonNode scanWithPages(String application, Map<String, byte[]> more) throws Exception {
+        Path pages = pages("return text;", "return 1;");
+        Map<String, byte[]> library = filesIn(pages, "");
+        library.put("META-INF/maven/org.example/pages/pom.properties", properties("org.example", "pages", "1.0"));
+        Path spring = springAnnotations();
+        Map<String, byte[]> entries = filesIn(
+                compile("web" + application.hashCode(), pages, spring, application), "BOOT-INF/classes/");
+        entries.put("BOOT-INF/lib/pages-1.0.jar", zip(library));
+        entries.put("BOOT-INF/lib/spring-web-6.1.1.jar", zip(filesIn(spring, "")));
+        entries.putAll(more);
+        return findings(Files.write(dir.resolve("app.jar"), zip(entries))).get(0).path("reachability");
+    }
+
+    private Path springAnnotations() throws IOException {
+        List<String> annotations = Stream.of("RestController", "RequestMapping", "GetMapping", "PostMapping")
+                .map(name -> "package org.springframework.web.bind.annotation;\n"
+                        + "@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)\n"
+                        + "public @interface " + name + " { String[] value() default {}; }").toList();
+        return compile("spring", Path.of(""), annotations.toArray(String[]::new));
     }
 
     private JsonNode scan(String application) throws Exception {
@@ -196,11 +355,7 @@ class ReachabilityTest {
                     public Object run() { return StringSubstitutor.createInterpolator(); }
                 }
                 """);
-        List<String> annotations = Stream.of("RestController", "RequestMapping", "GetMapping", "PostMapping")
-                .map(name -> "package org.springframework.web.bind.annotation;\n"
-                        + "@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)\n"
-                        + "public @interface " + name + " { String[] value() default {}; }").toList();
-        Path spring = compile("spring", Path.of(""), annotations.toArray(String[]::new));
+        Path spring = springAnnotations();
         Path classes = compile("classes", library, spring, application);
 
         Map<String, byte[]> commonsText = filesIn(library, "");
@@ -215,7 +370,7 @@ class ReachabilityTest {
 
     private List<JsonNode> findings(Path file) {
         try {
-            JsonNode report = new ObjectMapper().readTree(new Engine(sources.sources()).analyze(file));
+            JsonNode report = new ObjectMapper().readTree(new Engine(sources.sources()).analyze(file, handChecked));
             return StreamSupport.stream(report.path("findings").spliterator(), false).toList();
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);

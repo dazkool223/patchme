@@ -28,6 +28,8 @@ public class RecordedSources implements AutoCloseable {
     private final Set<String> broken = ConcurrentHashMap.newKeySet();
     private final Set<String> publishedVersions = ConcurrentHashMap.newKeySet();
     private final Map<String, List<String>> packagesBySha1 = new ConcurrentHashMap<>();
+    private final Map<String, byte[]> files = new ConcurrentHashMap<>();
+    private final java.util.Queue<String> asked = new java.util.concurrent.ConcurrentLinkedQueue<>();
     private final HttpServer server;
 
     public RecordedSources() throws IOException {
@@ -36,13 +38,20 @@ public class RecordedSources implements AutoCloseable {
         server.createContext("/epss", exchange -> send(exchange, epssFor(exchange)));
         server.createContext("/kev", exchange -> send(exchange, recording("/kev.json")));
         server.createContext("/deps", exchange -> send(exchange, packagesByHash(exchange)));
+        server.createContext("/github", exchange -> send(exchange, files.get(exchange.getRequestURI().getPath())));
+        server.createContext("/maven", exchange -> send(exchange, files.get(exchange.getRequestURI().getPath())));
         server.start();
+    }
+
+    /** Makes GitHub or Maven Central have a file. Paths start with /github or /maven. */
+    void publishFile(String path, byte[] content) {
+        files.put(path, content);
     }
 
     public DataSources sources() {
         String base = "http://localhost:" + server.getAddress().getPort();
         return new DataSources(URI.create(base), URI.create(base + "/epss"), URI.create(base + "/kev"),
-                URI.create(base + "/deps"));
+                URI.create(base + "/deps"), URI.create(base + "/github"), URI.create(base + "/maven"));
     }
 
     /** Makes a path answer 500 from now on. */
@@ -60,9 +69,9 @@ public class RecordedSources implements AutoCloseable {
         }
     }
 
-    /** deps.dev answers 404 for a checksum it does not know. */
-    private static boolean isChecksumLookup(HttpExchange exchange) {
-        return exchange.getHttpContext().getPath().equals("/deps");
+    /** OSV knows every package, but the others answer 404 for what they do not have. */
+    private static boolean canBeMissing(HttpExchange exchange) {
+        return Set.of("/deps", "/github", "/maven").contains(exchange.getHttpContext().getPath());
     }
 
     /** Makes deps.dev know versions, as group:artifact:version. */
@@ -94,11 +103,17 @@ public class RecordedSources implements AutoCloseable {
         return json.writeValueAsBytes(response);
     }
 
+    /** How often a path has been asked, such as /github. */
+    long requests(String path) {
+        return asked.stream().filter(path::equals).count();
+    }
+
     private void send(HttpExchange exchange, byte[] body) throws IOException {
+        asked.add(exchange.getHttpContext().getPath());
         try (exchange) {
             boolean isBroken = broken.contains(exchange.getHttpContext().getPath());
             if (body == null || isBroken) {
-                exchange.sendResponseHeaders(body == null && !isBroken && isChecksumLookup(exchange) ? 404 : 500, -1);
+                exchange.sendResponseHeaders(body == null && !isBroken && canBeMissing(exchange) ? 404 : 500, -1);
                 return;
             }
             exchange.sendResponseHeaders(200, body.length);

@@ -20,6 +20,7 @@
     <jackson.version>2.23.1</jackson.version>
     <maven-artifact.version>3.10.3</maven-artifact.version>
     <sootup.version>4.0.0</sootup.version>
+    <asm.version>9.11.1</asm.version>
     <slf4j.version>2.0.20</slf4j.version>
     <picocli.version>4.7.7</picocli.version>
     <junit.version>5.11.4</junit.version>

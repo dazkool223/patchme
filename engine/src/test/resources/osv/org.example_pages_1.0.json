@@ -1,0 +1,45 @@
+{
+  "vulns": [
+    {
+      "id": "GHSA-page-page-page",
+      "aliases": [
+        "CVE-2026-0001"
+      ],
+      "summary": "Made up for tests: a formatter runs its input",
+      "references": [
+        {
+          "type": "WEB",
+          "url": "https://github.com/example/pages/commit/abc1234"
+        },
+        {
+          "type": "WEB",
+          "url": "https://example.org/commit/abc1234"
+        }
+      ],
+      "database_specific": {
+        "severity": "HIGH"
+      },
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "Maven",
+            "name": "org.example:pages"
+          },
+          "ranges": [
+            {
+              "type": "ECOSYSTEM",
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "1.6"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

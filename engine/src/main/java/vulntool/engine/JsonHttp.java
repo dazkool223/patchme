@@ -21,14 +21,16 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
 
 /**
- * Fetches JSON from one named data source. Every failure is a {@link LookupException}. A connection that fails is tried
+ * Fetches JSON and files from one named data source. Every failure is a {@link LookupException}. A connection that fails is tried
  * once more, and a request that a busy source refuses up to three times more. If that does not help, later requests fail
  * straight away instead of each waiting as long.
  *
  * <p>Use one instance per source for a whole scan, because the limit on requests at once is per instance.
  */
 final class JsonHttp {
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    private static final HttpClient HTTP = HttpClient.newBuilder()
+            // GitHub redirects from the old name of a repository.
+            .followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(10)).build();
     private static final ObjectMapper JSON = new ObjectMapper();
     static final int MOST_AT_ONCE = 20;
     private static final int MOST_RETRIES_WHEN_BUSY = 3;
@@ -77,16 +79,32 @@ final class JsonHttp {
                 .POST(BodyPublishers.ofString(body.toString())));
     }
 
+    /** Any file. Returns null if the source answers 404. */
+    byte[] download(URI uri) {
+        try {
+            return bodyOf(HttpRequest.newBuilder(uri).GET());
+        } catch (LookupException e) {
+            if (e.status == 404) {
+                return null;
+            }
+            throw e;
+        }
+    }
+
     private JsonNode send(HttpRequest.Builder request) {
+        try {
+            return JSON.readTree(bodyOf(request));
+        } catch (IOException e) {
+            throw new LookupException(source + " sent a response that is not JSON");
+        }
+    }
+
+    private byte[] bodyOf(HttpRequest.Builder request) {
         HttpResponse<byte[]> response = askPolitely(request.build());
         if (response.statusCode() != 200) {
             throw new LookupException(source + " answered " + response.statusCode(), response.statusCode());
         }
-        try {
-            return JSON.readTree(response.body());
-        } catch (IOException e) {
-            throw new LookupException(source + " sent a response that is not JSON");
-        }
+        return response.body();
     }
 
     /** Keeps its place while it waits, so that a busy source gets fewer requests. */

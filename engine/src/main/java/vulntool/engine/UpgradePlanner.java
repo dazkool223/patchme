@@ -123,7 +123,7 @@ final class UpgradePlanner {
         }
         return known.get(0).stream()
                 .filter(v -> major(v).equals(major(lowest)) && compare(v, lowest) >= 0)
-                .filter(v -> v.equals(lowest) || !PRE_RELEASE.matcher(v).matches())
+                .filter(v -> v.equals(lowest) || !isPreRelease(v))
                 .filter(v -> known.stream().allMatch(list -> list.contains(v)))
                 .min(UpgradePlanner::compare).orElse(null);
     }
@@ -177,6 +177,10 @@ final class UpgradePlanner {
      */
     private static String family(MavenPackage p) {
         return p.group().equals("org.apache.commons") ? p.name() + " " + p.version() : p.group() + " " + p.version();
+    }
+
+    static boolean isPreRelease(String version) {
+        return PRE_RELEASE.matcher(version).matches();
     }
 
     private static String highestFix(List<Finding> findings) {

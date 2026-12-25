@@ -1,19 +1,13 @@
 package vulntool.engine;
 
-import java.io.IOException;
-import java.nio.file.DirectoryStream;
-import java.nio.file.FileSystem;
-import java.nio.file.FileSystems;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -35,10 +29,11 @@ import sootup.java.core.JavaSootMethod;
 import sootup.java.core.views.JavaView;
 
 /**
- * Looks for Call paths from the Endpoints of a Spring Boot JAR to Vulnerable methods. The JAR is only read: nothing in
- * it is run or written to disk.
+ * Looks for Call paths from the Endpoints of an application to Vulnerable methods.
  */
 final class CallPaths {
+    /** For Endpoints that need their own. Each takes seconds, and up to 20 s was seen. */
+    private static final int MOST_GRAPHS = 10;
     private static final Comparator<MethodSignature> IN_ORDER = Comparator.comparing(MethodSignature::toString);
     private static final Set<String> RUN_AT_START = Set.of("<init>", "<clinit>");
     private static final Set<String> RUN_AT_START_ANNOTATIONS = Set.of("Bean", "PostConstruct");
@@ -47,11 +42,11 @@ final class CallPaths {
     private final List<Endpoint> endpoints;
     private final Set<ClassType> applicationTypes;
     private final List<MethodSignature> runAtStart;
-    private final List<String> unreadable;
+    private final AppCode code;
 
-    private CallPaths(JavaView view, List<JavaSootClass> application, List<String> unreadable) {
+    private CallPaths(JavaView view, List<JavaSootClass> application, AppCode code) {
         this.view = view;
-        this.unreadable = unreadable;
+        this.code = code;
         this.endpoints = application.stream().flatMap(Endpoint::in)
                 .sorted(Comparator.comparing(Endpoint::method, IN_ORDER)).toList();
         // Spring creates them, so there may be no code that does.
@@ -61,53 +56,26 @@ final class CallPaths {
                 .filter(m -> m.isConcrete() && runsAtStart(m)).map(JavaSootMethod::getSignature).sorted(IN_ORDER).toList();
     }
 
-    /** @throws AnalysisException if the JAR is not safe to read */
-    static Map<VulnerableMethod, Reachability> find(Path jar, Limits limits, Collection<VulnerableMethod> targets) {
+    /** A verdict for each set of methods: whether any of them is reached. */
+    Map<Set<VulnerableMethod>, Reachability> find(Set<Set<VulnerableMethod>> targets) {
         if (targets.isEmpty()) {
             return Map.of();
         }
-        List<String> unreadable = Jar.unreadableLibraries(jar, limits);
-        List<FileSystem> open = new ArrayList<>();
         try {
-            FileSystem outer = FileSystems.newFileSystem(jar);
-            open.add(outer);
-            for (String folder : List.of("BOOT-INF", "WEB-INF")) {
-                Path classes = outer.getPath("/" + folder + "/classes");
-                if (Files.isDirectory(classes)) {
-                    return load(classes, open, unreadable).find(targets);
-                }
-            }
-            return all(targets, Reachability.unknown("Not a Spring Boot JAR with classes of its own"));
+            return search(targets);
         } catch (OutOfMemoryError e) {
             return all(targets, Reachability.unknown("Needs more memory than the " + (Runtime.getRuntime().maxMemory() >> 20)
                     + " MB Java may use. Set JDK_JAVA_OPTIONS=-Xmx4g to allow 4 GB"));
-        } catch (IOException | RuntimeException | StackOverflowError e) {
+        } catch (RuntimeException | StackOverflowError e) {
             return all(targets, Reachability.unknown("The code could not be analysed: " + e));
-        } finally {
-            // Libraries before the JAR they are in.
-            Collections.reverse(open);
-            open.forEach(CallPaths::close);
         }
     }
 
-    private static CallPaths load(Path classes, List<FileSystem> open, List<String> unreadable) throws IOException {
-        AnalysisInputLocation application = location(classes);
+    /** Finds the Endpoints. The rest of the code is read when it is needed. */
+    static CallPaths load(AppCode code) {
+        AnalysisInputLocation application = location(code.classes());
         List<AnalysisInputLocation> locations = new ArrayList<>(List.of(application));
-        for (String folder : List.of("lib", "lib-provided")) {
-            Path libraries = classes.resolveSibling(folder);
-            if (!Files.isDirectory(libraries)) {
-                continue;
-            }
-            try (DirectoryStream<Path> jars = Files.newDirectoryStream(libraries, "*.jar")) {
-                for (Path library : jars) {
-                    if (!unreadable.contains(library.getFileName().toString())) {
-                        FileSystem inner = FileSystems.newFileSystem(library);
-                        open.add(inner);
-                        locations.add(location(inner.getPath("/")));
-                    }
-                }
-            }
-        }
+        code.libraries().forEach(library -> locations.add(location(library)));
         // As a library, so that its classes are known but calls inside it are not followed.
         locations.add(new DefaultRuntimeAnalysisInputLocation(SourceType.Library, List.of()));
         JavaView view = new JavaView(locations);
@@ -115,23 +83,24 @@ final class CallPaths {
         try (Stream<? extends sootup.core.frontend.SootClassSource> sources = application.getClassSources(view)) {
             types = sources.<ClassType>map(source -> source.getClassType()).toList();
         }
-        return new CallPaths(view, types.stream().flatMap(type -> view.getClass(type).stream()).toList(), unreadable);
+        return new CallPaths(view, types.stream().flatMap(type -> view.getClass(type).stream()).toList(), code);
     }
 
     private static AnalysisInputLocation location(Path root) {
         return PathBasedAnalysisInputLocation.create(root, SourceType.Application, List.of());
     }
 
-    private Map<VulnerableMethod, Reachability> find(Collection<VulnerableMethod> targets) {
-        if (endpoints.isEmpty()) {
-            return all(targets, Reachability.unknown("No Spring endpoints were found in the application"));
-        }
-        Map<VulnerableMethod, Reachability> verdicts = new HashMap<>();
-        Map<VulnerableMethod, Set<MethodSignature>> wanted = new HashMap<>();
-        for (VulnerableMethod target : targets) {
-            Set<MethodSignature> methods = signaturesOf(target);
+    boolean hasEndpoints() {
+        return !endpoints.isEmpty();
+    }
+
+    private Map<Set<VulnerableMethod>, Reachability> search(Set<Set<VulnerableMethod>> targets) {
+        Map<Set<VulnerableMethod>, Reachability> verdicts = new HashMap<>();
+        Map<Set<VulnerableMethod>, Set<MethodSignature>> wanted = new HashMap<>();
+        for (Set<VulnerableMethod> target : targets) {
+            Set<MethodSignature> methods = target.stream().flatMap(this::signaturesOf).collect(Collectors.toSet());
             if (methods.isEmpty()) {
-                verdicts.put(target, Reachability.unknown(target.className() + "." + target.name() + " is not in the JAR"));
+                verdicts.put(target, Reachability.unknown("The vulnerable method is not in the JAR"));
             } else {
                 wanted.put(target, methods);
             }
@@ -142,30 +111,52 @@ final class CallPaths {
         // One graph for all Endpoints has every path that their own graphs have, and false ones as well: an object that
         // one Endpoint creates seems to be there for the others. So it only shows which Endpoints need their own graph.
         CallGraph together = graphFrom(endpoints.stream().map(Endpoint::method).toList());
-        Map<Endpoint, CallGraph> alone = new HashMap<>();
-        wanted.forEach((target, methods) -> verdicts.put(target, verdict(methods, together, alone)));
+        Set<Set<VulnerableMethod>> unconfirmed = new HashSet<>();
+        int graphs = 0;
+        for (Endpoint endpoint : endpoints) {
+            Reach maybe = Reach.from(together, List.of(endpoint.method()));
+            List<Set<VulnerableMethod>> candidates = wanted.keySet().stream()
+                    .filter(target -> !verdicts.containsKey(target) && maybe.includes(wanted.get(target))).toList();
+            if (candidates.isEmpty()) {
+                continue;
+            }
+            if (graphs == MOST_GRAPHS) {
+                unconfirmed.addAll(candidates);
+                continue;
+            }
+            Reach reach = maybe;
+            if (endpoints.size() > 1) {
+                reach = Reach.from(graphFrom(List.of(endpoint.method())), List.of(endpoint.method()));
+                graphs++;
+            }
+            for (Set<VulnerableMethod> target : candidates) {
+                if (reach.includes(wanted.get(target))) {
+                    verdicts.put(target, Reachability.reachable(endpoint.route(), reach.pathTo(wanted.get(target))));
+                }
+            }
+        }
+        Reach atStart = Reach.from(together, runAtStart);
+        wanted.forEach((target, methods) -> verdicts.computeIfAbsent(
+                target, key -> withoutPath(key, methods, atStart, unconfirmed.contains(key))));
         return verdicts;
     }
 
-    private Reachability verdict(Set<MethodSignature> target, CallGraph together, Map<Endpoint, CallGraph> alone) {
-        for (Endpoint endpoint : endpoints) {
-            if (path(together, List.of(endpoint.method()), target).isEmpty()) {
-                continue;
-            }
-            CallGraph own = endpoints.size() == 1 ? together
-                    : alone.computeIfAbsent(endpoint, e -> graphFrom(List.of(e.method())));
-            List<String> path = path(own, List.of(endpoint.method()), target);
-            if (!path.isEmpty()) {
-                return Reachability.reachable(endpoint.route(), path);
-            }
+    private Reachability withoutPath(Set<VulnerableMethod> target, Set<MethodSignature> methods, Reach atStart,
+            boolean unconfirmed) {
+        if (atStart.includes(methods)) {
+            return Reachability.unknown("Called while the application starts, by " + atStart.pathTo(methods).get(0)
+                    + ", so endpoints may use the result");
         }
-        List<String> atStart = path(together, runAtStart, target);
-        if (!atStart.isEmpty()) {
+        if (unconfirmed) {
             return Reachability.unknown(
-                    "Called while the application starts, by " + atStart.get(0) + ", so endpoints may use the result");
+                    "An endpoint may reach it, but only " + MOST_GRAPHS + " endpoints are checked closely");
         }
-        if (!unreadable.isEmpty()) {
-            return Reachability.unknown(String.join(", ", unreadable) + " could not be read");
+        if (!code.unreadable().isEmpty()) {
+            return Reachability.unknown(String.join(", ", code.unreadable()) + " could not be read");
+        }
+        if (target.stream().anyMatch(method -> code.isUsedBySpring(method.className()))) {
+            return Reachability.unknown(
+                    "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints");
         }
         return Reachability.noPathFound("None of the " + endpoints.size()
                 + " endpoints was seen to call it. Calls made through reflection are not followed");
@@ -178,34 +169,44 @@ final class CallPaths {
                 VirtualCallResolver.all(), true).initialize(entries);
     }
 
-    /** A shortest path, always the same one, or an empty list. */
-    private static List<String> path(CallGraph graph, List<MethodSignature> from, Set<MethodSignature> to) {
-        Map<MethodSignature, MethodSignature> callers = new HashMap<>();
-        from.forEach(method -> callers.put(method, method));
-        Deque<MethodSignature> next = new ArrayDeque<>(from);
-        while (!next.isEmpty()) {
-            MethodSignature method = next.poll();
-            if (to.contains(method)) {
-                LinkedList<String> path = new LinkedList<>();
-                for (MethodSignature step = method; ; step = callers.get(step)) {
-                    path.addFirst(step.getDeclClassType().getFullyQualifiedName() + "." + step.getName());
-                    if (step.equals(callers.get(step))) {
-                        return path;
-                    }
+    /** The methods that can be called from some others, nearest first, each with the method that calls it. */
+    private record Reach(Map<MethodSignature, MethodSignature> callers) {
+        static Reach from(CallGraph graph, List<MethodSignature> start) {
+            Map<MethodSignature, MethodSignature> callers = new LinkedHashMap<>();
+            start.forEach(method -> callers.put(method, method));
+            Deque<MethodSignature> next = new ArrayDeque<>(start);
+            while (!next.isEmpty()) {
+                MethodSignature method = next.poll();
+                if (graph.containsMethod(method)) {
+                    // Sorted, so that the same JAR always gives the same path.
+                    graph.callTargetsFrom(method).stream().sorted(IN_ORDER)
+                            .filter(called -> callers.putIfAbsent(called, method) == null).forEach(next::add);
                 }
             }
-            if (graph.containsMethod(method)) {
-                graph.callTargetsFrom(method).stream().sorted(IN_ORDER)
-                        .filter(called -> callers.putIfAbsent(called, method) == null).forEach(next::add);
+            return new Reach(callers);
+        }
+
+        boolean includes(Set<MethodSignature> methods) {
+            return methods.stream().anyMatch(callers::containsKey);
+        }
+
+        /** A shortest path to one of the methods. */
+        List<String> pathTo(Set<MethodSignature> methods) {
+            LinkedList<String> path = new LinkedList<>();
+            MethodSignature step = callers.keySet().stream().filter(methods::contains).findFirst().orElseThrow();
+            while (true) {
+                path.addFirst(step.getDeclClassType().getFullyQualifiedName() + "." + step.getName());
+                if (step.equals(callers.get(step))) {
+                    return path;
+                }
+                step = callers.get(step);
             }
         }
-        return List.of();
     }
 
-    private Set<MethodSignature> signaturesOf(VulnerableMethod target) {
+    private Stream<MethodSignature> signaturesOf(VulnerableMethod target) {
         return view.getClass(view.getIdentifierFactory().getClassType(target.className())).stream()
-                .flatMap(c -> c.getMethodsByName(target.name()).stream())
-                .map(JavaSootMethod::getSignature).collect(Collectors.toSet());
+                .flatMap(c -> c.getMethodsByName(target.name()).stream()).map(JavaSootMethod::getSignature);
     }
 
     private static boolean runsAtStart(JavaSootMethod method) {
@@ -220,15 +221,7 @@ final class CallPaths {
         return false;
     }
 
-    private static Map<VulnerableMethod, Reachability> all(Collection<VulnerableMethod> targets, Reachability verdict) {
-        return targets.stream().distinct().collect(Collectors.toMap(target -> target, target -> verdict));
-    }
-
-    private static void close(FileSystem files) {
-        try {
-            files.close();
-        } catch (IOException e) {
-            // It was only read, so there is nothing to lose.
-        }
+    private static Map<Set<VulnerableMethod>, Reachability> all(Set<Set<VulnerableMethod>> targets, Reachability verdict) {
+        return targets.stream().collect(Collectors.toMap(target -> target, target -> verdict));
     }
 }

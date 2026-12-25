@@ -1,19 +1,19 @@
 package vulntool.engine;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+/**
+ * A library method that a vulnerability depends on.
+ *
+ * @param className as in bytecode, so with a $ before a nested class
+ * @param name of the method, or &lt;init&gt; for a constructor
+ */
+record VulnerableMethod(String className, String name) implements Comparable<VulnerableMethod> {
+    @Override
+    public String toString() {
+        return className + "." + name;
+    }
 
-/** The library method that a vulnerability depends on. */
-record VulnerableMethod(String className, String name) {
-    /** Checked by hand. */
-    private static final Map<String, VulnerableMethod> BY_CVE = Map.of(
-            // Everything that looks up scripts, DNS names and URLs by default gets its lookups from here.
-            "CVE-2022-42889",
-            new VulnerableMethod("org.apache.commons.text.lookup.StringLookupFactory", "interpolatorStringLookup"));
-
-    /** Null if it is not known. */
-    static VulnerableMethod of(List<String> cves) {
-        return cves.stream().map(BY_CVE::get).filter(Objects::nonNull).findFirst().orElse(null);
+    @Override
+    public int compareTo(VulnerableMethod other) {
+        return toString().compareTo(other.toString());
     }
 }

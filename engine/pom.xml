@@ -33,6 +33,12 @@
       <artifactId>sootup.callgraph</artifactId>
       <version>${sootup.version}</version>
     </dependency>
+    <!-- SootUp uses it as well, for the same classes -->
+    <dependency>
+      <groupId>org.ow2.asm</groupId>
+      <artifactId>asm-util</artifactId>
+      <version>${asm.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-nop</artifactId>
