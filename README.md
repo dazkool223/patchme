@@ -12,17 +12,19 @@ It reads the built JAR and never runs it. There is no AI in it.
 
 ## Try it
 
-You need Java 17 or newer. Download `patchme.jar` from [Releases](../../releases/latest), build your application, and run:
+You need Java 17 or newer. Download the zip from [Releases](../../releases/latest), unpack it and add the folder to your `PATH`. Then build your application and run:
 
 ```
-java -Xmx3g -jar patchme.jar scan your-app.jar > report.json
+patchme scan your-app.jar > report.json
 ```
+
+`patchme help scan` shows the options. Without the `PATH`, `java -Xmx3g -jar patchme.jar scan your-app.jar` does the same.
 
 A scan of a small application takes one to two minutes on a laptop with 16 cores.
 
 It takes a Spring Boot JAR or WAR, from Maven or Gradle. A CycloneDX SBOM in JSON works too, but then there are no call paths and no upgrade check, because those need the code.
 
-To build patchme itself: `./mvnw package`, then `bin/patchme scan your-app.jar`.
+To build patchme itself, run `./mvnw package` and add the `bin` folder to your `PATH`.
 
 ## What leaves your machine
 

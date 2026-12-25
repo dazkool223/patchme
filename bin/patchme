@@ -8,9 +8,12 @@ while [ -L "$self" ]; do
     *) self=$(dirname "$self")/$link ;;
   esac
 done
-jar=$(cd "$(dirname "$self")/.." && pwd)/cli/target/patchme.jar
+here=$(cd "$(dirname "$self")" && pwd)
+# In a release the JAR is next to this file, and in the project it is where Maven builds it.
+jar=$here/patchme.jar
+[ -f "$jar" ] || jar=$here/../cli/target/patchme.jar
 if [ ! -f "$jar" ]; then
-  echo 'patchme is not built yet. Run "./mvnw package" in the project folder first.' >&2
+  echo 'patchme.jar is missing. Keep it next to this file, or run "./mvnw package" in the project folder.' >&2
   exit 1
 fi
-exec java -jar "$jar" "$@"
+exec java -Xmx3g -jar "$jar" "$@"
