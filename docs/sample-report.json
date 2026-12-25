@@ -1,0 +1,2571 @@
+{
+  "warnings" : [ ],
+  "findings" : [ {
+    "priority" : {
+      "rank" : 1,
+      "knownExploited" : true,
+      "epss" : 0.99753,
+      "severity" : "CRITICAL",
+      "reason" : "Known to be exploited (in CISA KEV since 2025-04-01); EPSS 99.8%; severity CRITICAL"
+    },
+    "id" : "GHSA-83qj-6fr2-vhqg",
+    "aliases" : [ "BIT-tomcat-2025-24813", "CVE-2025-24813" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.35",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.servlets.DefaultServlet.doPut", "org.apache.catalina.servlets.DefaultServlet.executePartialPut" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat: Potential RCE and/or information disclosure and/or information corruption with partial PUT"
+  }, {
+    "priority" : {
+      "rank" : 2,
+      "knownExploited" : false,
+      "epss" : 0.99498,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 99.5%; severity HIGH"
+    },
+    "id" : "GHSA-mjmj-j48q-9wg2",
+    "aliases" : [ "CVE-2022-1471" ],
+    "package" : "org.yaml:snakeyaml",
+    "version" : "1.33",
+    "fixedVersion" : "2.0",
+    "upgrade" : 8,
+    "reachability" : {
+      "verdict" : "Reachable",
+      "endpoint" : "POST /documents/settings",
+      "exposure" : "Unknown",
+      "exposureReason" : "The application does not use Spring Security",
+      "callPath" : [ "bench.Documents.settings", "org.yaml.snakeyaml.Yaml.load", "org.yaml.snakeyaml.Yaml.loadFromReader", "org.yaml.snakeyaml.constructor.BaseConstructor.getSingleData", "org.yaml.snakeyaml.constructor.Constructor$ConstructYamlObject.construct", "org.yaml.snakeyaml.constructor.Constructor$ConstructYamlObject.getConstructor", "org.yaml.snakeyaml.constructor.Constructor.getClassForNode", "org.yaml.snakeyaml.constructor.Constructor.getClassForName" ],
+      "vulnerableMethods" : [ "org.yaml.snakeyaml.constructor.Constructor.getClassForName" ],
+      "methodsFrom" : "Checked by hand",
+      "approximate" : false
+    },
+    "summary" : "SnakeYaml Constructor Deserialization Remote Code Execution"
+  }, {
+    "priority" : {
+      "rank" : 3,
+      "knownExploited" : false,
+      "epss" : 0.62111,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 62.1%; severity MODERATE"
+    },
+    "id" : "GHSA-3p2h-wqq4-wf4h",
+    "aliases" : [ "BIT-tomcat-2025-31650", "CVE-2025-31650" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.40",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.coyote.http2.Http2Parser.readPriorityUpdateFrame", "org.apache.coyote.http2.Http2UpgradeHandler.upgradeDispatch", "org.apache.coyote.http2.Stream.emitHeader" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Denial of Service via invalid HTTP priority header"
+  }, {
+    "priority" : {
+      "rank" : 4,
+      "knownExploited" : false,
+      "epss" : 0.56463,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 56.5%; severity HIGH"
+    },
+    "id" : "GHSA-g5vr-rgqm-vf78",
+    "aliases" : [ "CVE-2024-38819" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.1.14",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.function.PathResourceLookupFunction.isInvalidPath", "org.springframework.web.servlet.function.PathResourceLookupFunction.processPath", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.isInvalidPath", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.processPath" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework Path Traversal vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 5,
+      "knownExploited" : false,
+      "epss" : 0.55855,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 55.9%; severity HIGH"
+    },
+    "id" : "GHSA-wmwf-9ccg-fff5",
+    "aliases" : [ "BIT-tomcat-2025-55752", "CVE-2025-55752" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.45",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.valves.rewrite.RewriteValve.invoke", "org.apache.catalina.valves.rewrite.RewriteValve.parse" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Vulnerable to Relative Path Traversal"
+  }, {
+    "priority" : {
+      "rank" : 6,
+      "knownExploited" : false,
+      "epss" : 0.42749,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 42.7%; severity HIGH"
+    },
+    "id" : "GHSA-5j33-cvvr-w245",
+    "aliases" : [ "BIT-tomcat-2024-50379", "CVE-2024-50379" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.34",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.webresources.DirResourceSet.getResource", "org.apache.catalina.webresources.DirResourceSet.initInternal", "org.apache.catalina.webresources.DirResourceSet.write", "org.apache.catalina.webresources.FileResource.<init>", "org.apache.catalina.webresources.FileResource.delete" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Time-of-check Time-of-use (TOCTOU) Race Condition vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 7,
+      "knownExploited" : false,
+      "epss" : 0.31707,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 31.7%; severity HIGH"
+    },
+    "id" : "GHSA-h3gc-qfqq-6h8f",
+    "aliases" : [ "BIT-tomcat-2025-48988", "CVE-2025-48988" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.42",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.connector.Connector.<init>", "org.apache.catalina.connector.Request.parseParts" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat - DoS in multipart upload"
+  }, {
+    "priority" : {
+      "rank" : 8,
+      "knownExploited" : false,
+      "epss" : 0.23072,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 23.1%; severity MODERATE"
+    },
+    "id" : "GHSA-7w75-32cg-r6g2",
+    "aliases" : [ "BIT-tomcat-2024-24549", "CVE-2024-24549" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.19",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.coyote.http2.Http2Parser.onHeadersComplete", "org.apache.coyote.http2.Http2Parser.readContinuationFrame", "org.apache.coyote.http2.Http2Parser.readHeadersFrame" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Denial of Service due to improper input validation vulnerability for HTTP/2 requests"
+  }, {
+    "priority" : {
+      "rank" : 9,
+      "knownExploited" : false,
+      "epss" : 0.21263,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 21.3%; severity HIGH"
+    },
+    "id" : "GHSA-cx7f-g6mp-7hqm",
+    "aliases" : [ "CVE-2024-38816" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.1.13",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.function.PathResourceLookupFunction.apply", "org.springframework.web.servlet.function.PathResourceLookupFunction.processPath" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Path traversal vulnerability in functional web frameworks"
+  }, {
+    "priority" : {
+      "rank" : 10,
+      "knownExploited" : false,
+      "epss" : 0.20693,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 20.7%; severity HIGH"
+    },
+    "id" : "GHSA-27hp-xhwr-wr2m",
+    "aliases" : [ "BIT-tomcat-2024-56337", "CVE-2024-56337" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.34",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.connector.OutputBuffer.close", "org.apache.catalina.connector.Request.parseParameters", "org.apache.catalina.core.ApplicationDispatcher.invoke", "org.apache.catalina.core.StandardHostValve.status", "org.apache.catalina.core.StandardHostValve.throwable", "org.apache.catalina.filters.CorsFilter.checkRequestType", "org.apache.catalina.filters.CorsFilter.getMediaType", "org.apache.catalina.filters.ExpiresFilter$XHttpServletResponse.addHeader", "org.apache.catalina.filters.RateLimitFilter.<init>", "org.apache.catalina.filters.RateLimitFilter.doFilter", "org.apache.catalina.filters.RateLimitFilter.init", "org.apache.catalina.loader.WebappClassLoaderBase.findClass", "org.apache.catalina.loader.WebappClassLoaderBase.findClassInternal", "org.apache.catalina.manager.StatusTransformer.appendJSonValue", "org.apache.catalina.manager.StatusTransformer.writeConnectorState", "org.apache.catalina.manager.StatusTransformer.writeContext", "org.apache.catalina.manager.StatusTransformer.writeJspMonitor", "org.apache.catalina.manager.StatusTransformer.writeManager", "org.apache.catalina.manager.StatusTransformer.writeVMState", "org.apache.catalina.manager.StatusTransformer.writeWrapper", "org.apache.catalina.servlets.DefaultServlet.<init>", "org.apache.catalina.servlets.DefaultServlet.copy", "org.apache.catalina.servlets.DefaultServlet.doPut", "org.apache.catalina.servlets.DefaultServlet.generateETag", "org.apache.catalina.servlets.DefaultServlet.init", "org.apache.catalina.servlets.DefaultServlet.parseContentRange", "org.apache.catalina.servlets.DefaultServlet.parseRange", "org.apache.catalina.servlets.DefaultServlet.renderHtml", "org.apache.catalina.servlets.DefaultServlet.validate", "org.apache.catalina.servlets.WebdavServlet.<init>", "org.apache.catalina.servlets.WebdavServlet.getPathPrefix", "org.apache.catalina.servlets.WebdavServlet.getRelativePath", "org.apache.catalina.servlets.WebdavServlet.init", "org.apache.catalina.session.DataSourceStore.open", "org.apache.catalina.startup.Catalina.generateClassHeader", "org.apache.catalina.startup.Catalina.parseServerXml", "org.apache.catalina.startup.ConnectorCreateRule.begin", "org.apache.catalina.startup.ContextConfig.contextConfig", "org.apache.catalina.startup.ContextConfig.generateClassHeader", "org.apache.catalina.util.DOMWriter.print", "org.apache.catalina.valves.JDBCAccessLogValve.open", "org.apache.catalina.webresources.CachedResource.<init>", "org.apache.catalina.webresources.FileResource.getContent", "org.apache.coyote.Response.setContentType", "org.apache.coyote.http11.Http11Processor.prepareResponse", "org.apache.coyote.http2.StreamProcessor.prepareHeaders", "org.apache.tomcat.util.IntrospectionUtils.setProperty", "org.apache.tomcat.util.buf.UDecoder.convert", "org.apache.tomcat.util.http.parser.ContentRange.<init>", "org.apache.tomcat.util.http.parser.ContentRange.parse" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Apache Tomcat Time-of-check Time-of-use (TOCTOU) Race Condition vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 11,
+      "knownExploited" : false,
+      "epss" : 0.10572,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 10.6%; severity LOW"
+    },
+    "id" : "GHSA-vfww-5hm6-hx2j",
+    "aliases" : [ "BIT-tomcat-2025-55754", "CVE-2025-55754" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.45",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.juli.JdkLoggerFormatter.format", "org.apache.juli.OneLineFormatter.format" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Vulnerable to Improper Neutralization of Escape, Meta, or Control Sequences"
+  }, {
+    "priority" : {
+      "rank" : 12,
+      "knownExploited" : false,
+      "epss" : 0.06112,
+      "severity" : "CRITICAL",
+      "reason" : "Not in CISA KEV; EPSS 6.1%; severity CRITICAL"
+    },
+    "id" : "GHSA-mw3r-pfmg-xp92",
+    "aliases" : [ "CVE-2021-23926" ],
+    "package" : "org.apache.xmlbeans:xmlbeans",
+    "version" : "2.6.0",
+    "fixedVersion" : "3.0.0",
+    "upgrade" : 9,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Improper Restriction of Recursive Entity References in Apache XMLBeans"
+  }, {
+    "priority" : {
+      "rank" : 13,
+      "knownExploited" : false,
+      "epss" : 0.04602,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 4.6%; severity HIGH"
+    },
+    "id" : "GHSA-wm9w-rjj3-j356",
+    "aliases" : [ "BIT-tomcat-2024-34750", "CVE-2024-34750" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.25",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.coyote.http2.Http2AsyncUpgradeHandler.sendStreamReset", "org.apache.coyote.http2.Http2UpgradeHandler.decrementActiveRemoteStreamCount", "org.apache.coyote.http2.Http2UpgradeHandler.getStream", "org.apache.coyote.http2.Http2UpgradeHandler.headersEnd", "org.apache.coyote.http2.Http2UpgradeHandler.headersStart", "org.apache.coyote.http2.Http2UpgradeHandler.receivedEndOfStream", "org.apache.coyote.http2.Http2UpgradeHandler.reset", "org.apache.coyote.http2.Http2UpgradeHandler.sendStreamReset", "org.apache.coyote.http2.Http2UpgradeHandler.sentEndOfStream" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat - Denial of Service"
+  }, {
+    "priority" : {
+      "rank" : 14,
+      "knownExploited" : false,
+      "epss" : 0.04347,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 4.3%; severity LOW"
+    },
+    "id" : "GHSA-ff77-26x5-69cr",
+    "aliases" : [ "BIT-tomcat-2025-31651", "CVE-2025-31651" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.40",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.connector.CoyoteAdapter.postParseRequest", "org.apache.catalina.valves.rewrite.RewriteValve.invoke" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Rewrite rule bypass"
+  }, {
+    "priority" : {
+      "rank" : 15,
+      "knownExploited" : false,
+      "epss" : 0.03967,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 4.0%; severity HIGH"
+    },
+    "id" : "GHSA-ccgv-vj62-xf9h",
+    "aliases" : [ "CVE-2024-22243" ],
+    "package" : "org.springframework:spring-web",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.1.4",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Spring Web vulnerable to Open Redirect or Server Side Request Forgery"
+  }, {
+    "priority" : {
+      "rank" : 16,
+      "knownExploited" : false,
+      "epss" : 0.03812,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 3.8%; severity HIGH"
+    },
+    "id" : "GHSA-gqp3-2cvr-x8m3",
+    "aliases" : [ "BIT-tomcat-2025-48989", "CVE-2025-48989" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.44",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.coyote.http2.Http2AsyncUpgradeHandler.sendStreamReset", "org.apache.coyote.http2.Http2UpgradeHandler.headersContinue", "org.apache.coyote.http2.Http2UpgradeHandler.increaseOverheadCount", "org.apache.coyote.http2.Http2UpgradeHandler.sendStreamReset" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Improper Resource Shutdown or Release vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 17,
+      "knownExploited" : false,
+      "epss" : 0.03572,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 3.6%; severity MODERATE"
+    },
+    "id" : "GHSA-fg3j-q579-v8x4",
+    "aliases" : [ "CVE-2021-31811" ],
+    "package" : "org.apache.pdfbox:pdfbox",
+    "version" : "2.0.20",
+    "fixedVersion" : "2.0.24",
+    "upgrade" : 4,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Uncontrolled memory consumption"
+  }, {
+    "priority" : {
+      "rank" : 18,
+      "knownExploited" : false,
+      "epss" : 0.03378,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 3.4%; severity MODERATE"
+    },
+    "id" : "GHSA-6vqp-h455-42mr",
+    "aliases" : [ "CVE-2021-27906" ],
+    "package" : "org.apache.pdfbox:pdfbox",
+    "version" : "2.0.20",
+    "fixedVersion" : "2.0.23",
+    "upgrade" : 4,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Uncontrolled Memory Allocation in Apache PDFBox"
+  }, {
+    "priority" : {
+      "rank" : 19,
+      "knownExploited" : false,
+      "epss" : 0.0326,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 3.3%; severity LOW"
+    },
+    "id" : "GHSA-h2fw-rfh5-95r3",
+    "aliases" : [ "BIT-tomcat-2025-46701", "CVE-2025-46701" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.41",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.servlets.CGIServlet$CGIEnvironment.expandCGIScript", "org.apache.catalina.servlets.CGIServlet$CGIEnvironment.findCGI", "org.apache.catalina.servlets.CGIServlet$CGIEnvironment.setCGIEnvironment", "org.apache.catalina.servlets.CGIServlet$CGIEnvironment.setupFromContext", "org.apache.catalina.servlets.CGIServlet$CGIRunner.run", "org.apache.catalina.servlets.CGIServlet.init" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat - CGI security constraint bypass"
+  }, {
+    "priority" : {
+      "rank" : 20,
+      "knownExploited" : false,
+      "epss" : 0.03054,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 3.1%; severity MODERATE"
+    },
+    "id" : "GHSA-7grw-6pjh-jpc9",
+    "aliases" : [ "CVE-2021-31812" ],
+    "package" : "org.apache.pdfbox:pdfbox",
+    "version" : "2.0.20",
+    "fixedVersion" : "2.0.24",
+    "upgrade" : 4,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Infinite Loop in Apache PDFBox"
+  }, {
+    "priority" : {
+      "rank" : 21,
+      "knownExploited" : false,
+      "epss" : 0.03029,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 3.0%; severity MODERATE"
+    },
+    "id" : "GHSA-2h3j-m7gr-25xj",
+    "aliases" : [ "CVE-2021-27807" ],
+    "package" : "org.apache.pdfbox:pdfbox",
+    "version" : "2.0.20",
+    "fixedVersion" : "2.0.23",
+    "upgrade" : 4,
+    "reachability" : {
+      "verdict" : "Reachable",
+      "endpoint" : "POST /documents/pages",
+      "exposure" : "Unknown",
+      "exposureReason" : "The application does not use Spring Security",
+      "callPath" : [ "bench.Documents.pages", "org.apache.pdfbox.pdmodel.PDDocument.load", "org.apache.pdfbox.pdmodel.PDDocument.load", "org.apache.pdfbox.pdfparser.PDFParser.parse", "org.apache.pdfbox.pdfparser.PDFParser.initialParse", "org.apache.pdfbox.pdfparser.COSParser.parseTrailerValuesDynamically", "org.apache.pdfbox.pdfparser.COSParser.parseObjectDynamically", "org.apache.pdfbox.pdfparser.COSParser.parseObjectDynamically", "org.apache.pdfbox.pdfparser.COSParser.parseFileObject", "org.apache.pdfbox.pdfparser.BaseParser.parseDirObject", "org.apache.pdfbox.pdfparser.InputStreamSource.readFully" ],
+      "vulnerableMethods" : [ "org.apache.pdfbox.io.RandomAccessBuffer.read", "org.apache.pdfbox.io.RandomAccessBuffer.readFully", "org.apache.pdfbox.io.RandomAccessBuffer.readRemainingBytes", "org.apache.pdfbox.io.RandomAccessBufferedFileInputStream.readFully", "org.apache.pdfbox.io.ScratchFileBuffer.readFully", "org.apache.pdfbox.pdfparser.InputStreamSource.readFully" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Excessive Iteration Denial of Service in Apache PDFBox"
+  }, {
+    "priority" : {
+      "rank" : 22,
+      "knownExploited" : false,
+      "epss" : 0.02855,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 2.9%; severity HIGH"
+    },
+    "id" : "GHSA-7895-gffq-w6jq",
+    "aliases" : [ "BIT-tomcat-2026-55957", "CVE-2026-55957" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.37",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.realm.JNDIRealm.bindAsUser" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat has a Missing Critical Step in Authentication vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 23,
+      "knownExploited" : false,
+      "epss" : 0.02681,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 2.7%; severity MODERATE"
+    },
+    "id" : "GHSA-wc4r-xq3c-5cf3",
+    "aliases" : [ "BIT-tomcat-2025-49125", "CVE-2025-49125" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.42",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.webresources.AbstractArchiveResourceSet.getResource", "org.apache.catalina.webresources.AbstractArchiveResourceSet.list", "org.apache.catalina.webresources.AbstractArchiveResourceSet.listWebAppPaths", "org.apache.catalina.webresources.DirResourceSet.getResource", "org.apache.catalina.webresources.DirResourceSet.list", "org.apache.catalina.webresources.DirResourceSet.listWebAppPaths", "org.apache.catalina.webresources.DirResourceSet.mkdir", "org.apache.catalina.webresources.DirResourceSet.write" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat - Security constraint bypass for pre/post-resources"
+  }, {
+    "priority" : {
+      "rank" : 24,
+      "knownExploited" : false,
+      "epss" : 0.02573,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 2.6%; severity HIGH"
+    },
+    "id" : "GHSA-hgjh-9rj2-g67j",
+    "aliases" : [ "CVE-2024-22259" ],
+    "package" : "org.springframework:spring-web",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.1.5",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.util.UriComponentsBuilder.fromHttpUrl", "org.springframework.web.util.UriComponentsBuilder.fromOriginHeader", "org.springframework.web.util.UriComponentsBuilder.fromUriString" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework URL Parsing with Host Validation Vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 25,
+      "knownExploited" : false,
+      "epss" : 0.0239,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 2.4%; severity MODERATE"
+    },
+    "id" : "GHSA-r936-gwx5-v52f",
+    "aliases" : [ "CVE-2025-41242" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.10",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The vulnerable method is not known"
+    },
+    "summary" : "Spring Framework MVC Applications Path Traversal Vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 26,
+      "knownExploited" : false,
+      "epss" : 0.02363,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 2.4%; severity HIGH"
+    },
+    "id" : "GHSA-wr62-c79q-cv37",
+    "aliases" : [ "BIT-tomcat-2025-52520", "CVE-2025-52520" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.43",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.connector.Request.parseParts" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Catalina is vulnerable to DoS attack through bypassing of size limits"
+  }, {
+    "priority" : {
+      "rank" : 27,
+      "knownExploited" : false,
+      "epss" : 0.02313,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 2.3%; severity MODERATE"
+    },
+    "id" : "GHSA-v682-8vv8-vpwr",
+    "aliases" : [ "BIT-tomcat-2024-23672", "CVE-2024-23672" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-websocket",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.19",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.tomcat.websocket.WsSession.doClose", "org.apache.tomcat.websocket.WsSession.getUserPrincipal", "org.apache.tomcat.websocket.WsSession.onClose", "org.apache.tomcat.websocket.WsSession.sendCloseMessage", "org.apache.tomcat.websocket.WsWebSocketContainer.backgroundProcess", "org.apache.tomcat.websocket.WsWebSocketContainer.getOpenSessions", "org.apache.tomcat.websocket.server.WsServerContainer.unregisterSession" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Denial of Service via incomplete cleanup vulnerability in Apache Tomcat"
+  }, {
+    "priority" : {
+      "rank" : 28,
+      "knownExploited" : false,
+      "epss" : 0.02288,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 2.3%; severity HIGH"
+    },
+    "id" : "GHSA-25xr-qj8w-c4vf",
+    "aliases" : [ "BIT-tomcat-2025-53506", "CVE-2025-53506" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.43",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.coyote.http2.ConnectionSettingsBase.set", "org.apache.coyote.http2.ConnectionSettingsLocal.set" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Coyote vulnerable to Denial of Service via excessive HTTP/2 streams"
+  }, {
+    "priority" : {
+      "rank" : 29,
+      "knownExploited" : false,
+      "epss" : 0.01735,
+      "severity" : "CRITICAL",
+      "reason" : "Not in CISA KEV; EPSS 1.7%; severity CRITICAL"
+    },
+    "id" : "GHSA-r29c-68gh-xp6x",
+    "aliases" : [ "BIT-tomcat-2026-41293", "CVE-2026-41293" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.55",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.coyote.http2.HPackHuffman.decode", "org.apache.coyote.http2.HpackDecoder.decode", "org.apache.coyote.http2.HpackDecoder.readHeaderName", "org.apache.coyote.http2.HpackDecoder.readHpackString", "org.apache.coyote.http2.HpackDecoder.readHuffmanString", "org.apache.coyote.http2.HpackEncoder.encode", "org.apache.coyote.http2.Http2Parser.readHeaderPayload", "org.apache.coyote.http2.Stream.emitHeader", "org.apache.coyote.http2.StreamException.<init>" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat - HTTP/2 request headers not validated"
+  }, {
+    "priority" : {
+      "rank" : 30,
+      "knownExploited" : false,
+      "epss" : 0.0169,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 1.7%; severity HIGH"
+    },
+    "id" : "GHSA-7jqf-v358-p8g7",
+    "aliases" : [ "BIT-tomcat-2024-38286", "CVE-2024-38286" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.25",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.tomcat.util.net.SecureNio2Channel$1.completed", "org.apache.tomcat.util.net.SecureNio2Channel$2.completed", "org.apache.tomcat.util.net.SecureNio2Channel$3.completed", "org.apache.tomcat.util.net.SecureNio2Channel$4.completed", "org.apache.tomcat.util.net.SecureNio2Channel$FutureRead.unwrap", "org.apache.tomcat.util.net.SecureNio2Channel$FutureWrite.wrap", "org.apache.tomcat.util.net.SecureNio2Channel$HandshakeReadCompletionHandler.completed", "org.apache.tomcat.util.net.SecureNio2Channel$HandshakeWriteCompletionHandler.completed", "org.apache.tomcat.util.net.SecureNio2Channel.write", "org.apache.tomcat.util.net.SecureNioChannel.read", "org.apache.tomcat.util.net.SecureNioChannel.write" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Allocation of Resources Without Limits or Throttling vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 31,
+      "knownExploited" : false,
+      "epss" : 0.01527,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 1.5%; severity MODERATE"
+    },
+    "id" : "GHSA-5v3h-fjv2-54fg",
+    "aliases" : [ "BIT-tomcat-2026-55956", "CVE-2026-55956" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.56",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.realm.RealmBase.findSecurityConstraints" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat has an Improper Authorization vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 32,
+      "knownExploited" : false,
+      "epss" : 0.01382,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 1.4%; severity MODERATE"
+    },
+    "id" : "GHSA-gmg8-593g-7mv3",
+    "aliases" : [ "CVE-2025-31672" ],
+    "package" : "org.apache.poi:poi-ooxml",
+    "version" : "3.17",
+    "fixedVersion" : "5.4.0",
+    "upgrade" : 10,
+    "reachability" : {
+      "verdict" : "Reachable",
+      "endpoint" : "POST /sheets/is-text",
+      "exposure" : "Unknown",
+      "exposureReason" : "The application does not use Spring Security",
+      "callPath" : [ "bench.Sheets.isText", "org.apache.poi.xssf.usermodel.XSSFWorkbook.<init>", "org.apache.poi.util.PackageHelper.open", "org.apache.poi.openxml4j.opc.OPCPackage.open" ],
+      "vulnerableMethods" : [ "org.apache.poi.openxml4j.opc.OPCPackage.open", "org.apache.poi.openxml4j.opc.ZipPackage.<init>", "org.apache.poi.openxml4j.opc.internal.ZipContentTypeManager.saveImpl", "org.apache.poi.openxml4j.opc.internal.ZipHelper.getCorePropertiesZipEntry", "org.apache.poi.openxml4j.opc.internal.marshallers.ZipPackagePropertiesMarshaller.marshall", "org.apache.poi.openxml4j.opc.internal.marshallers.ZipPartMarshaller.marshall", "org.apache.poi.openxml4j.opc.internal.marshallers.ZipPartMarshaller.marshallRelationshipPart", "org.apache.poi.openxml4j.util.ZipInputStreamZipEntrySource.<init>", "org.apache.poi.openxml4j.util.ZipSecureFile.<init>", "org.apache.poi.poifs.crypt.dsig.SignatureConfig.setExecutionTime", "org.apache.poi.xdgf.usermodel.XDGFMasters.onDocumentRead", "org.apache.poi.xdgf.usermodel.XDGFSheet.<init>", "org.apache.poi.xdgf.usermodel.section.geometry.MoveTo.<init>", "org.apache.poi.xdgf.usermodel.section.geometry.NURBSTo.<init>", "org.apache.poi.xssf.eventusermodel.ReadOnlySharedStringsTable.startElement", "org.apache.poi.xssf.eventusermodel.XSSFBReader.getSheetsData", "org.apache.poi.xssf.eventusermodel.XSSFReader.getSheetsData", "org.apache.poi.xssf.streaming.AutoSizeColumnTracker.<init>", "org.apache.poi.xssf.streaming.AutoSizeColumnTracker.updateColumnWidth", "org.apache.poi.xssf.streaming.SXSSFWorkbook.injectData", "org.apache.poi.xssf.usermodel.XSSFVMLDrawing.read", "org.apache.poi.xwpf.usermodel.XWPFParagraph.searchText", "org.apache.poi.xwpf.usermodel.XWPFRun._getText" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Apache POI OOXML Vulnerable to Improper Input Validation in OOXML File Parsing"
+  }, {
+    "priority" : {
+      "rank" : 33,
+      "knownExploited" : false,
+      "epss" : 0.0135,
+      "severity" : "CRITICAL",
+      "reason" : "Not in CISA KEV; EPSS 1.4%; severity CRITICAL"
+    },
+    "id" : "GHSA-h6fc-48rj-7qqh",
+    "aliases" : [ "BIT-tomcat-2026-43512", "CVE-2026-43512" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.55",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.realm.RealmBase.getDigest" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat - Digest authenticator will authenticate any unknown user"
+  }, {
+    "priority" : {
+      "rank" : 34,
+      "knownExploited" : false,
+      "epss" : 0.01341,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 1.3%; severity LOW"
+    },
+    "id" : "GHSA-hgrr-935x-pq79",
+    "aliases" : [ "BIT-tomcat-2025-61795", "CVE-2025-61795" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.47",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.connector.Request.parseParts" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Vulnerable to Improper Resource Shutdown or Release"
+  }, {
+    "priority" : {
+      "rank" : 35,
+      "knownExploited" : false,
+      "epss" : 0.01243,
+      "severity" : "CRITICAL",
+      "reason" : "Not in CISA KEV; EPSS 1.2%; severity CRITICAL"
+    },
+    "id" : "GHSA-5m62-pw8w-7w9f",
+    "aliases" : [ "BIT-tomcat-2026-43515", "CVE-2026-43515" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.55",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.realm.RealmBase.findSecurityConstraints" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat - Security constraints not correctly applied"
+  }, {
+    "priority" : {
+      "rank" : 36,
+      "knownExploited" : false,
+      "epss" : 0.01191,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 1.2%; severity HIGH"
+    },
+    "id" : "GHSA-2wrp-6fg6-hmc5",
+    "aliases" : [ "CVE-2024-22262" ],
+    "package" : "org.springframework:spring-web",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.1.6",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Spring Framework URL Parsing with Host Validation"
+  }, {
+    "priority" : {
+      "rank" : 37,
+      "knownExploited" : false,
+      "epss" : 0.01118,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 1.1%; severity HIGH"
+    },
+    "id" : "GHSA-rmj7-2vxq-3g9f",
+    "aliases" : [ "CVE-2026-54513" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.8",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$Builder$1.match", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$Builder$2.match", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$Builder$3.match", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$Builder$4.match", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$Builder$5.match", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$Builder$6.match", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$Builder$7.match", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$Builder._appendSubClassMatcher", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$Builder.allowIfSubTypeIsArray", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$Builder.build", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$NameMatcher.match", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator$TypeMatcher.match", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator.<init>", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator.validateSubType" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "jackson-databind has an array subtype allowlist bypass in BasicPolymorphicTypeValidator (allowIfSubTypeIsArray)"
+  }, {
+    "priority" : {
+      "rank" : 38,
+      "knownExploited" : false,
+      "epss" : 0.01066,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 1.1%; severity HIGH"
+    },
+    "id" : "GHSA-j3rv-43j4-c7qm",
+    "aliases" : [ "CVE-2026-54512" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.8",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.DatabindContext._resolveAndValidateGeneric", "com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator.validateSubType" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "jackson-databind has a PolymorphicTypeValidator bypass via generic type parameters that allows arbitrary class instantiation"
+  }, {
+    "priority" : {
+      "rank" : 39,
+      "knownExploited" : false,
+      "epss" : 0.01014,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 1.0%; severity HIGH"
+    },
+    "id" : "GHSA-vmq6-5m68-f53m",
+    "aliases" : [ "CVE-2023-6378" ],
+    "package" : "ch.qos.logback:logback-classic",
+    "version" : "1.4.11",
+    "fixedVersion" : "1.4.12",
+    "upgrade" : 6,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "ch.qos.logback.classic.spi.LoggingEventVO.readObject" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "logback serialization vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 40,
+      "knownExploited" : false,
+      "epss" : 0.01014,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 1.0%; severity HIGH"
+    },
+    "id" : "GHSA-vmq6-5m68-f53m",
+    "aliases" : [ "CVE-2023-6378" ],
+    "package" : "ch.qos.logback:logback-core",
+    "version" : "1.4.11",
+    "fixedVersion" : "1.4.12",
+    "upgrade" : 6,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "ch.qos.logback.core.net.HardenedObjectInputStream.<init>", "ch.qos.logback.core.util.EnvUtil.getJDKVersion", "ch.qos.logback.core.util.EnvUtil.isJDK_N_OrHigher" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "logback serialization vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 41,
+      "knownExploited" : false,
+      "epss" : 0.00998,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 1.0%; severity MODERATE"
+    },
+    "id" : "GHSA-9jwc-q6j3-8g9g",
+    "aliases" : [ "CVE-2019-12415" ],
+    "package" : "org.apache.poi:poi",
+    "version" : "3.17",
+    "fixedVersion" : "4.1.1",
+    "upgrade" : 11,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Improper Restriction of XML External Entity Reference in Apache POI "
+  }, {
+    "priority" : {
+      "rank" : 42,
+      "knownExploited" : false,
+      "epss" : 0.00965,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 1.0%; severity MODERATE"
+    },
+    "id" : "GHSA-23hv-mwm6-g8jf",
+    "aliases" : [ "BIT-tomcat-2025-55668", "CVE-2025-55668" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.42",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.connector.Request.recycleSessionInfo", "org.apache.catalina.valves.rewrite.RewriteValve.invoke" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat Session Fixation vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 43,
+      "knownExploited" : false,
+      "epss" : 0.00872,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.9%; severity HIGH"
+    },
+    "id" : "GHSA-gx5v-xp9w-j4cg",
+    "aliases" : [ "BIT-tomcat-2026-41284", "CVE-2026-41284" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.55",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.servlets.WebdavServlet.doLock", "org.apache.catalina.servlets.WebdavServlet.doPropfind", "org.apache.catalina.servlets.WebdavServlet.init" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat: Unbounded read in WebDAV LOCK and  PROPFIND handling"
+  }, {
+    "priority" : {
+      "rank" : 44,
+      "knownExploited" : false,
+      "epss" : 0.00852,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.9%; severity MODERATE"
+    },
+    "id" : "GHSA-2rmj-mq67-h97g",
+    "aliases" : [ "CVE-2024-38809" ],
+    "package" : "org.springframework:spring-web",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.1.12",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.http.HttpHeaders.getETagValuesAsList", "org.springframework.web.context.request.ServletWebRequest.matchRequestedETags", "org.springframework.web.context.request.ServletWebRequest.validateIfNoneMatch" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework DoS via conditional HTTP request"
+  }, {
+    "priority" : {
+      "rank" : 45,
+      "knownExploited" : false,
+      "epss" : 0.00777,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.8%; severity HIGH"
+    },
+    "id" : "GHSA-563x-q5rq-57qp",
+    "aliases" : [ "BIT-tomcat-2026-24880", "CVE-2026-24880" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.52",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.coyote.http11.filters.ChunkedInputFilter.parseChunkHeader", "org.apache.coyote.http11.filters.ChunkedInputFilter.recycle" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat has an HTTP Request/Response Smuggling vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 46,
+      "knownExploited" : false,
+      "epss" : 0.00764,
+      "severity" : "CRITICAL",
+      "reason" : "Not in CISA KEV; EPSS 0.8%; severity CRITICAL"
+    },
+    "id" : "GHSA-qrf8-rpgm-gx6r",
+    "aliases" : [ "CVE-2026-59414" ],
+    "package" : "org.springframework.boot:spring-boot-autoconfigure",
+    "version" : "3.2.0",
+    "fixedVersion" : null,
+    "upgrade" : null,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The vulnerable method is not known"
+    },
+    "summary" : "Spring Boot request matchers may allow authorization bypass through trailing-slash path normalization"
+  }, {
+    "priority" : {
+      "rank" : 47,
+      "knownExploited" : false,
+      "epss" : 0.00755,
+      "severity" : "CRITICAL",
+      "reason" : "Not in CISA KEV; EPSS 0.8%; severity CRITICAL"
+    },
+    "id" : "GHSA-9xv2-5v5q-p794",
+    "aliases" : [ "BIT-tomcat-2026-65905", "CVE-2026-65905" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.58",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The vulnerable method is not known"
+    },
+    "summary" : "Apache Tomcat's DIGEST authenticator has an Authentication Bypass by Capture-replay vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 48,
+      "knownExploited" : false,
+      "epss" : 0.00717,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.7%; severity MODERATE"
+    },
+    "id" : "GHSA-gx83-3vf8-gh7j",
+    "aliases" : [ "CVE-2026-83557" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.10",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer._parse", "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer.deserializeKey", "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer.forType", "com.fasterxml.jackson.databind.ext.CoreXMLDeserializers$Std._deserialize", "com.fasterxml.jackson.databind.ext.NioPathDeserializer.<init>", "com.fasterxml.jackson.databind.ext.NioPathDeserializer.deserialize", "com.fasterxml.jackson.databind.jsontype.DefaultBaseTypeLimitingValidator$UnsafeBaseTypes.<init>", "com.fasterxml.jackson.databind.type.TypeFactory.classForName", "com.fasterxml.jackson.databind.type.TypeFactory.findClass" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "jackson-databind: Comparable missing from DefaultBaseTypeLimitingValidator's unsafe base types (incomplete PolymorphicTypeValidator denylist)"
+  }, {
+    "priority" : {
+      "rank" : 49,
+      "knownExploited" : false,
+      "epss" : 0.00671,
+      "severity" : "CRITICAL",
+      "reason" : "Not in CISA KEV; EPSS 0.7%; severity CRITICAL"
+    },
+    "id" : "GHSA-gcx9-497g-6cp6",
+    "aliases" : [ "BIT-tomcat-2026-65182", "CVE-2026-65182" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.58",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.realm.RealmBase.findSecurityConstraints" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat has an Improper Access Control, Incorrect Authorization vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 50,
+      "knownExploited" : false,
+      "epss" : 0.00671,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.7%; severity HIGH"
+    },
+    "id" : "GHSA-fv25-8xcx-gqjc",
+    "aliases" : [ "BIT-tomcat-2026-42498", "CVE-2026-42498" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.55",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Apache Tomcat - WebSocket authentication header exposure"
+  }, {
+    "priority" : {
+      "rank" : 51,
+      "knownExploited" : false,
+      "epss" : 0.00671,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.7%; severity HIGH"
+    },
+    "id" : "GHSA-h792-v28v-ppgr",
+    "aliases" : [ "BIT-tomcat-2026-53404", "CVE-2026-53404" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.56",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.valves.rewrite.RewriteRule.evaluate", "org.apache.catalina.valves.rewrite.RewriteValve.parse" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat's rewrite valve has an Always-Incorrect Control Flow Implementation vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 52,
+      "knownExploited" : false,
+      "epss" : 0.0066,
+      "severity" : "CRITICAL",
+      "reason" : "Not in CISA KEV; EPSS 0.7%; severity CRITICAL"
+    },
+    "id" : "GHSA-h3x4-894j-xpx5",
+    "aliases" : [ "BIT-tomcat-2026-68525", "CVE-2026-68525" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.58",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.authenticator.AuthenticatorBase.authenticate", "org.apache.catalina.authenticator.AuthenticatorBase.invoke", "org.apache.catalina.authenticator.FormAuthenticator.doAuthenticate", "org.apache.catalina.authenticator.FormAuthenticator.restoreRequest" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat's FORM authentication process has an Incorrect Authorization vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 53,
+      "knownExploited" : false,
+      "epss" : 0.00648,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity MODERATE"
+    },
+    "id" : "GHSA-9m3c-qcxr-9x87",
+    "aliases" : [ "BIT-tomcat-2026-25854", "CVE-2026-25854" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.53",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.connector.Response.getHeader", "org.apache.catalina.connector.Response.getHeaderNames", "org.apache.catalina.connector.Response.getHeaders", "org.apache.catalina.core.AprLifecycleListener.init", "org.apache.catalina.manager.HTMLManagerServlet.list", "org.apache.catalina.servlets.WebdavServlet.copyResource", "org.apache.catalina.valves.LoadBalancerDrainingValve.invoke", "org.apache.coyote.CompressionConfig.<init>", "org.apache.coyote.CompressionConfig.useCompression", "org.apache.coyote.http11.filters.ChunkedInputFilter.<init>", "org.apache.coyote.http11.filters.ChunkedInputFilter.parseChunkHeader", "org.apache.coyote.http11.filters.ChunkedInputFilter.recycle", "org.apache.coyote.http2.HpackDecoder.handleIndex", "org.apache.coyote.http2.Http2UpgradeHandler.<init>", "org.apache.coyote.http2.Http2UpgradeHandler.checkPauseState", "org.apache.coyote.http2.Stream.compareAuthority", "org.apache.coyote.http2.Stream.emitHeader", "org.apache.coyote.http2.Stream.parseAuthority", "org.apache.coyote.http2.StreamProcessor.validateRequest", "org.apache.tomcat.util.http.parser.EntityTag.compareEntityTag", "org.apache.tomcat.util.http.parser.HttpParser.readDigits", "org.apache.tomcat.util.http.parser.HttpParser.readLhex", "org.apache.tomcat.util.http.parser.HttpParser.readQuotedString", "org.apache.tomcat.util.http.parser.HttpParser.readQuotedToken", "org.apache.tomcat.util.http.parser.HttpParser.readToken", "org.apache.tomcat.util.http.parser.HttpParser.readTokenOrQuotedString", "org.apache.tomcat.util.http.parser.HttpParser.readWeight", "org.apache.tomcat.util.http.parser.HttpParser.skipConstant", "org.apache.tomcat.util.http.parser.HttpParser.skipLws", "org.apache.tomcat.util.http.parser.HttpParser.validatePort", "org.apache.tomcat.util.http.parser.Upgrade.parse", "org.apache.tomcat.util.net.AbstractJsseEndpoint.createSSLContext", "org.apache.tomcat.util.net.SSLHostConfig.<init>", "org.apache.tomcat.util.net.SSLHostConfig.getJsseCipherNames", "org.apache.tomcat.util.net.SSLHostConfig.setCiphers", "org.apache.tomcat.util.net.SSLUtilBase.<init>", "org.apache.tomcat.util.net.SecureNio2Channel.reset", "org.apache.tomcat.util.net.SecureNioChannel.read", "org.apache.tomcat.util.net.SecureNioChannel.reset", "org.apache.tomcat.util.net.SecureNioChannel.write", "org.apache.tomcat.util.net.openssl.OpenSSLContext.<init>", "org.apache.tomcat.util.net.openssl.OpenSSLContext.init", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.getEnabledProtocols", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.setEnabledProtocols", "org.apache.tomcat.util.net.openssl.ciphers.OpenSSLCipherConfigurationParser.init" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Apache Tomcat has an Open Redirect vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 54,
+      "knownExploited" : false,
+      "epss" : 0.00641,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity HIGH"
+    },
+    "id" : "GHSA-q4xh-88c3-wmh7",
+    "aliases" : [ "CVE-2026-68497" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.10",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.ext.CoreXMLDeserializers$Std._deserialize" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "jackson-databind: Duration XMLGregorianCalendar Unbounded Number Parse DoS"
+  }, {
+    "priority" : {
+      "rank" : 55,
+      "knownExploited" : false,
+      "epss" : 0.00625,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity MODERATE"
+    },
+    "id" : "GHSA-6r3c-xf4w-jxjm",
+    "aliases" : [ "CVE-2025-41234" ],
+    "package" : "org.springframework:spring-web",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.1.21",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.server.session.InMemoryWebSessionStore$InMemoryWebSession.checkMaxSessionsLimit" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring Framework vulnerable to a reflected file download (RFD)"
+  }, {
+    "priority" : {
+      "rank" : 56,
+      "knownExploited" : false,
+      "epss" : 0.00617,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity MODERATE"
+    },
+    "id" : "GHSA-4gc7-5j7h-4qph",
+    "aliases" : [ "CVE-2024-38820" ],
+    "package" : "org.springframework:spring-web",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.1.14",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.http.HttpHeaders.<init>", "org.springframework.http.HttpHeaders.setAcceptCharset", "org.springframework.http.MediaTypeFactory.getMediaTypes", "org.springframework.http.MediaTypeFactory.parseMimeTypes", "org.springframework.http.client.JdkClientHttpRequest.buildRequest", "org.springframework.http.client.JdkClientHttpResponse.adaptHeaders", "org.springframework.http.client.observation.DefaultClientRequestObservationConvention.getContextualName", "org.springframework.http.client.reactive.JdkClientHttpResponse.adaptHeaders", "org.springframework.http.server.observation.DefaultServerRequestObservationConvention.getContextualName", "org.springframework.http.server.reactive.ServletServerHttpRequest.createDefaultHttpHeaders", "org.springframework.http.server.reactive.observation.DefaultServerRequestObservationConvention.getContextualName", "org.springframework.web.accept.ContentNegotiationManagerFactoryBean.addMediaType", "org.springframework.web.accept.MappingMediaTypeFileExtensionResolver.<init>", "org.springframework.web.accept.MappingMediaTypeFileExtensionResolver.lookupMediaType", "org.springframework.web.accept.PathExtensionContentNegotiationStrategy.getMediaTypeKey", "org.springframework.web.filter.ForwardedHeaderFilter$ForwardedHeaderRemovingRequest.headerNames", "org.springframework.web.filter.HiddenHttpMethodFilter.doFilterInternal", "org.springframework.web.filter.reactive.HiddenHttpMethodFilter.mapExchange", "org.springframework.web.multipart.support.MultipartResolutionDelegate.isMultipartContent", "org.springframework.web.multipart.support.StandardMultipartHttpServletRequest.handleParseFailure", "org.springframework.web.util.DisconnectedClientHelper.isClientDisconnectedException", "org.springframework.web.util.UriComponentsBuilder.fromHttpUrl", "org.springframework.web.util.UrlPathHelper.removeJsessionid" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework DataBinder Case Sensitive Match Exception"
+  }, {
+    "priority" : {
+      "rank" : 57,
+      "knownExploited" : false,
+      "epss" : 0.00617,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity MODERATE"
+    },
+    "id" : "GHSA-4gc7-5j7h-4qph",
+    "aliases" : [ "CVE-2024-38820" ],
+    "package" : "org.springframework:spring-context",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.1.14",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.validation.DataBinder.isAllowed", "org.springframework.validation.DataBinder.setDisallowedFields" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework DataBinder Case Sensitive Match Exception"
+  }, {
+    "priority" : {
+      "rank" : 58,
+      "knownExploited" : false,
+      "epss" : 0.00615,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity HIGH"
+    },
+    "id" : "GHSA-7hhh-6rmp-j9qf",
+    "aliases" : [ "CVE-2026-89425" ],
+    "package" : "com.fasterxml.jackson.core:jackson-core",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.11",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.core.json.ReaderBasedJsonParser._reportInvalidToken", "com.fasterxml.jackson.core.json.UTF8DataInputJsonParser._checkMatchEnd", "com.fasterxml.jackson.core.json.UTF8DataInputJsonParser._handleUnexpectedValue", "com.fasterxml.jackson.core.json.UTF8DataInputJsonParser._reportInvalidToken", "com.fasterxml.jackson.core.json.UTF8StreamJsonParser._checkMatchEnd", "com.fasterxml.jackson.core.json.UTF8StreamJsonParser._handleUnexpectedValue", "com.fasterxml.jackson.core.json.UTF8StreamJsonParser._reportInvalidToken", "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase._finishErrorToken" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "jackson-core: UTF8DataInputJsonParser._reportInvalidToken() missing maxErrorTokenLength limit -> unbounded StringBuilder growth (DoS)"
+  }, {
+    "priority" : {
+      "rank" : 59,
+      "knownExploited" : false,
+      "epss" : 0.00607,
+      "severity" : "CRITICAL",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity CRITICAL"
+    },
+    "id" : "GHSA-mqg3-r7h5-24x4",
+    "aliases" : [ "BIT-tomcat-2026-55276", "CVE-2026-55276" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.56",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.tomcat.util.descriptor.web.WebXml.<init>", "org.apache.tomcat.util.descriptor.web.WebXml.appendElement", "org.apache.tomcat.util.descriptor.web.WebXml.encodeUrl", "org.apache.tomcat.util.descriptor.web.WebXml.toString", "org.apache.tomcat.util.descriptor.web.WebXml.toXml" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat has an Always-Incorrect Control Flow Implementation vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 60,
+      "knownExploited" : false,
+      "epss" : 0.00586,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity HIGH"
+    },
+    "id" : "GHSA-mgp5-rv84-w37q",
+    "aliases" : [ "BIT-tomcat-2026-24734", "CVE-2026-24734" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.52",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.authenticator.AuthenticatorBase.<init>", "org.apache.catalina.authenticator.AuthenticatorBase.checkForCachedAuthentication", "org.apache.catalina.authenticator.FormAuthenticator.isContinuationRequired", "org.apache.catalina.authenticator.FormAuthenticator.matchRequest", "org.apache.catalina.connector.Request.parseParameters", "org.apache.catalina.core.AprLifecycleListener.init", "org.apache.catalina.filters.CsrfPreventionFilter$CsrfResponseWrapper.encodeRedirectURL", "org.apache.catalina.filters.CsrfPreventionFilter$CsrfResponseWrapper.encodeURL", "org.apache.catalina.manager.HTMLManagerServlet.getServletInfo", "org.apache.catalina.manager.host.HTMLHostManagerServlet.list", "org.apache.catalina.util.URLEncoder.encode", "org.apache.catalina.valves.AbstractAccessLogValve$DateAndTimeElement.addElement", "org.apache.tomcat.util.net.AbstractJsseEndpoint.createSSLEngine", "org.apache.tomcat.util.net.Nio2Endpoint$Nio2SocketWrapper.doClose", "org.apache.tomcat.util.net.NioChannel.reset", "org.apache.tomcat.util.net.NioEndpoint$NioSocketWrapper.doClose", "org.apache.tomcat.util.net.SSLHostConfig.<init>", "org.apache.tomcat.util.net.SSLHostConfig.getJsseCipherNames", "org.apache.tomcat.util.net.SSLHostConfig.setCaCertificateFile", "org.apache.tomcat.util.net.SSLHostConfig.setCaCertificatePath", "org.apache.tomcat.util.net.SSLHostConfig.setCiphers", "org.apache.tomcat.util.net.SSLHostConfig.setOpenSslConf", "org.apache.tomcat.util.net.SSLHostConfig.setTrustManagerClassName", "org.apache.tomcat.util.net.SSLHostConfig.setTrustStore", "org.apache.tomcat.util.net.SSLHostConfig.setTruststoreAlgorithm", "org.apache.tomcat.util.net.SSLHostConfig.setTruststoreFile", "org.apache.tomcat.util.net.SSLHostConfig.setTruststorePassword", "org.apache.tomcat.util.net.SSLHostConfig.setTruststoreProvider", "org.apache.tomcat.util.net.SSLHostConfig.setTruststoreType", "org.apache.tomcat.util.net.SSLUtilBase.getParameters", "org.apache.tomcat.util.net.jsse.JSSEUtil.initialise", "org.apache.tomcat.util.net.openssl.OpenSSLContext.<init>", "org.apache.tomcat.util.net.openssl.OpenSSLContext.init", "org.apache.tomcat.util.net.openssl.OpenSSLEngine$OpenSSLState.run", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.shutdown", "org.apache.tomcat.util.net.openssl.ciphers.OpenSSLCipherConfigurationParser.init" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Apache Tomcat has an Improper Input Validation vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 61,
+      "knownExploited" : false,
+      "epss" : 0.00583,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity MODERATE"
+    },
+    "id" : "GHSA-wjgm-6hv5-3cvf",
+    "aliases" : [ "CVE-2026-19032" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.10",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.ext.NioPathDeserializer.deserialize" ],
+      "methodsFrom" : "Checked by hand",
+      "approximate" : false
+    },
+    "summary" : "jackson-databind: Path Deserialization Missing Scheme Allowlist for FileSystemProvider Resolution"
+  }, {
+    "priority" : {
+      "rank" : 62,
+      "knownExploited" : false,
+      "epss" : 0.00573,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity MODERATE"
+    },
+    "id" : "GHSA-qv9r-c865-cp47",
+    "aliases" : [ "CVE-2026-49844" ],
+    "package" : "org.apache.logging.log4j:log4j-api",
+    "version" : "2.21.1",
+    "fixedVersion" : "2.25.5",
+    "upgrade" : 7,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.logging.log4j.message.MapMessageJsonFormatter.formatDoubleArray", "org.apache.logging.log4j.message.MapMessageJsonFormatter.formatFloatArray", "org.apache.logging.log4j.message.MapMessageJsonFormatter.formatNumber" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Log4j API: Improper encoding of non-finite floating-point values during MapMessage JSON serialization"
+  }, {
+    "priority" : {
+      "rank" : 63,
+      "knownExploited" : false,
+      "epss" : 0.00563,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity HIGH"
+    },
+    "id" : "GHSA-cxp5-3px4-pw24",
+    "aliases" : [ "CVE-2026-91777" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.11",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "No path found",
+      "reason" : "It only runs for classes that use @JsonIdentityInfo, and none was found",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.deser.std.MapDeserializer$MapReferringAccumulator.resolveForwardReference" ],
+      "methodsFrom" : "Checked by hand",
+      "approximate" : false
+    },
+    "summary" : "jackson-databind quadratic forward-reference completion "
+  }, {
+    "priority" : {
+      "rank" : 64,
+      "knownExploited" : false,
+      "epss" : 0.00563,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity HIGH"
+    },
+    "id" : "GHSA-wv8q-qhhj-9h54",
+    "aliases" : [ "CVE-2026-91776" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.11",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.jsontype.impl.TypeDeserializerBase._findDeserializer" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "jackson-databind retains every unknown raw type ID "
+  }, {
+    "priority" : {
+      "rank" : 65,
+      "knownExploited" : false,
+      "epss" : 0.00552,
+      "severity" : "CRITICAL",
+      "reason" : "Not in CISA KEV; EPSS 0.6%; severity CRITICAL"
+    },
+    "id" : "GHSA-pc63-qcmh-9cmg",
+    "aliases" : [ "CVE-2026-47884" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "7.0.9",
+    "upgrade" : 12,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.view.xslt.XsltView.getStylesheetSource" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework Improper Path Limitation in XsltView"
+  }, {
+    "priority" : {
+      "rank" : 66,
+      "knownExploited" : false,
+      "epss" : 0.0053,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.5%; severity HIGH"
+    },
+    "id" : "GHSA-rv64-5gf8-9qq8",
+    "aliases" : [ "BIT-tomcat-2026-34483", "CVE-2026-34483" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.54",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.mapper.Mapper.internalMap", "org.apache.catalina.valves.AbstractAccessLogValve$QueryElement.addElement", "org.apache.catalina.valves.AbstractAccessLogValve$RequestElement.addElement", "org.apache.catalina.valves.AbstractAccessLogValve$RequestURIElement.addElement", "org.apache.coyote.http11.filters.ChunkedOutputFilter.end", "org.apache.coyote.http2.Http2Parser.readHeadersFrame", "org.apache.coyote.http2.Http2Parser.readRstFrame", "org.apache.tomcat.util.net.SecureNio2Channel.handshakeUnwrap", "org.apache.tomcat.util.net.SecureNioChannel.handshakeUnwrap", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.<init>", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.readEncryptedData", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.readPlaintextData", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.shutdown", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.writeEncryptedData", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.writePlaintextData" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Apache Tomcat has an Improper Encoding or Escaping of Output vulnerability in the JsonAccessLogValve"
+  }, {
+    "priority" : {
+      "rank" : 67,
+      "knownExploited" : false,
+      "epss" : 0.00514,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.5%; severity HIGH"
+    },
+    "id" : "GHSA-x4m4-345f-5h5g",
+    "aliases" : [ "BIT-tomcat-2026-34487", "CVE-2026-34487" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.54",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.mapper.Mapper.internalMap", "org.apache.catalina.valves.AbstractAccessLogValve$QueryElement.addElement", "org.apache.catalina.valves.AbstractAccessLogValve$RequestElement.addElement", "org.apache.catalina.valves.AbstractAccessLogValve$RequestURIElement.addElement", "org.apache.coyote.http11.filters.ChunkedOutputFilter.end", "org.apache.coyote.http2.Http2Parser.readHeadersFrame", "org.apache.coyote.http2.Http2Parser.readRstFrame", "org.apache.tomcat.util.net.SecureNio2Channel.handshakeUnwrap", "org.apache.tomcat.util.net.SecureNioChannel.handshakeUnwrap", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.<init>", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.readEncryptedData", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.readPlaintextData", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.shutdown", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.writeEncryptedData", "org.apache.tomcat.util.net.openssl.OpenSSLEngine.writePlaintextData" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Apache Tomcat vulnerable to Insertion of Sensitive Information into Log File"
+  }, {
+    "priority" : {
+      "rank" : 68,
+      "knownExploited" : false,
+      "epss" : 0.00512,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.5%; severity HIGH"
+    },
+    "id" : "GHSA-5mp6-jrq3-r938",
+    "aliases" : [ "BIT-tomcat-2026-43513", "CVE-2026-43513" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.55",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.realm.LockOutRealm.isLocked", "org.apache.catalina.realm.LockOutRealm.registerAuthFailure", "org.apache.catalina.realm.LockOutRealm.registerAuthSuccess" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat: LockOutRealm treats user names as case-sensitive"
+  }, {
+    "priority" : {
+      "rank" : 69,
+      "knownExploited" : false,
+      "epss" : 0.00509,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.5%; severity HIGH"
+    },
+    "id" : "GHSA-jmp9-x22r-554x",
+    "aliases" : [ "CVE-2025-41249" ],
+    "package" : "org.springframework:spring-core",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.11",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.core.annotation.AnnotatedMethod.isOverrideFor", "org.springframework.core.annotation.AnnotationsScanner.hasSameGenericTypeParameters" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework annotation detection mechanism may result in improper authorization"
+  }, {
+    "priority" : {
+      "rank" : 70,
+      "knownExploited" : false,
+      "epss" : 0.00472,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.5%; severity MODERATE"
+    },
+    "id" : "GHSA-pr98-23f8-jwxv",
+    "aliases" : [ "CVE-2024-12798" ],
+    "package" : "ch.qos.logback:logback-core",
+    "version" : "1.4.11",
+    "fixedVersion" : "1.5.13",
+    "upgrade" : 6,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "ch.qos.logback.core.boolex.JaninoEventEvaluatorBase.addMatcher", "ch.qos.logback.core.boolex.JaninoEventEvaluatorBase.evaluate", "ch.qos.logback.core.boolex.JaninoEventEvaluatorBase.getExpression", "ch.qos.logback.core.boolex.JaninoEventEvaluatorBase.getMatcherList", "ch.qos.logback.core.boolex.JaninoEventEvaluatorBase.setExpression", "ch.qos.logback.core.boolex.JaninoEventEvaluatorBase.start" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "QOS.CH logback-core Expression Language Injection vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 71,
+      "knownExploited" : false,
+      "epss" : 0.00463,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.5%; severity HIGH"
+    },
+    "id" : "GHSA-r7wm-3cxj-wff9",
+    "aliases" : [ "CVE-2026-68494" ],
+    "package" : "com.fasterxml.jackson.core:jackson-core",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.8",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase._finishNumberIntegralPart", "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase._startNegativeNumber", "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase._startPositiveNumber" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "jackson-core: Async parser maxNumberLength bypass via chunked digit accumulation (incomplete fix for GHSA-72hv-8253-57qq)"
+  }, {
+    "priority" : {
+      "rank" : 72,
+      "knownExploited" : false,
+      "epss" : 0.00461,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.5%; severity MODERATE"
+    },
+    "id" : "GHSA-4773-3jfm-qmx3",
+    "aliases" : [ "CVE-2026-22737" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.17",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.function.AbstractServerResponse.writeHeaders", "org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodProcessor.determineCompatibleMediaTypes", "org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodProcessor.writeWithMessageConverters", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.<init>", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.append", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.build", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.comment", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.data", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.id", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.name", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.saveAppendedText", "org.springframework.web.servlet.view.script.ScriptTemplateView.getResource", "org.springframework.web.servlet.view.script.ScriptTemplateView.setResourceLoaderPath" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring Framework Improper Path Limitation with Script View Templates"
+  }, {
+    "priority" : {
+      "rank" : 73,
+      "knownExploited" : false,
+      "epss" : 0.00451,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 0.5%; severity LOW"
+    },
+    "id" : "GHSA-4wp7-92pw-q264",
+    "aliases" : [ "CVE-2025-22233" ],
+    "package" : "org.springframework:spring-context",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.1.20",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.validation.DataBinder.isAllowed", "org.springframework.validation.DataBinder.setDisallowedFields" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework DataBinder Case Sensitive Match Exception"
+  }, {
+    "priority" : {
+      "rank" : 74,
+      "knownExploited" : false,
+      "epss" : 0.00449,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity HIGH"
+    },
+    "id" : "GHSA-rc42-6c7j-7h5r",
+    "aliases" : [ "CVE-2025-22235" ],
+    "package" : "org.springframework.boot:spring-boot",
+    "version" : "3.2.0",
+    "fixedVersion" : "3.3.11",
+    "upgrade" : 1,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.boot.SpringApplication.<init>", "org.springframework.boot.SpringApplication.getClassLoader", "org.springframework.boot.SpringApplication.getSpringFactoriesInstances", "org.springframework.boot.SpringBootVersion.getVersion", "org.springframework.boot.admin.SpringApplicationAdminMXBeanRegistrar.<init>", "org.springframework.boot.builder.SpringApplicationBuilder.<init>", "org.springframework.boot.jdbc.DataSourceBuilder.build", "org.springframework.boot.sql.init.AbstractScriptDatabaseInitializer$Scripts.<init>", "org.springframework.boot.sql.init.DatabaseInitializationSettings.<init>", "org.springframework.boot.validation.MessageSourceMessageInterpolator.isUsingCodeAsDefaultMessage", "org.springframework.boot.validation.MessageSourceMessageInterpolator.replaceParameter", "org.springframework.boot.web.embedded.undertow.UndertowServletWebServerFactory.<init>", "org.springframework.boot.web.embedded.undertow.UndertowWebServerFactoryDelegate.<init>", "org.springframework.boot.web.server.Compression.<init>", "org.springframework.boot.web.server.Http2.<init>", "org.springframework.boot.web.servlet.AbstractFilterRegistrationBean.<init>", "org.springframework.boot.web.servlet.server.AbstractServletWebServerFactory.<init>", "org.springframework.boot.web.servlet.support.ErrorPageFilter$ErrorWrapperResponse.<init>" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring Boot EndpointRequest.to() creates wrong matcher if actuator endpoint is not exposed"
+  }, {
+    "priority" : {
+      "rank" : 75,
+      "knownExploited" : false,
+      "epss" : 0.00434,
+      "severity" : "CRITICAL",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity CRITICAL"
+    },
+    "id" : "GHSA-cqhh-73qg-8434",
+    "aliases" : [ "CVE-2026-59313" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "7.0.9",
+    "upgrade" : 12,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.function.SseServerResponse$DefaultSseBuilder.comment", "org.springframework.web.servlet.function.SseServerResponse$DefaultSseBuilder.event", "org.springframework.web.servlet.function.SseServerResponse$DefaultSseBuilder.field", "org.springframework.web.servlet.function.SseServerResponse$DefaultSseBuilder.id", "org.springframework.web.servlet.function.SseServerResponse$DefaultSseBuilder.retry", "org.springframework.web.servlet.function.SseServerResponse$DefaultSseBuilder.writeString", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilder.comment", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilder.id", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilder.name", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.comment", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.id", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.name" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring MVC functional Server-Sent Events stream corruption"
+  }, {
+    "priority" : {
+      "rank" : 76,
+      "knownExploited" : false,
+      "epss" : 0.00408,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity MODERATE"
+    },
+    "id" : "GHSA-72hv-8253-57qq",
+    "aliases" : [ "CVE-2026-18401" ],
+    "package" : "com.fasterxml.jackson.core:jackson-core",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.6",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase._finishFloatExponent", "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase._finishFloatFraction", "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase._finishNumberIntegralPart", "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase._finishTokenWithEOF", "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase._startFloat", "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase._startNegativeNumber", "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase._startPositiveNumber" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "jackson-core: Number Length Constraint Bypass in Async Parser Leads to Potential DoS Condition"
+  }, {
+    "priority" : {
+      "rank" : 77,
+      "knownExploited" : false,
+      "epss" : 0.00399,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity HIGH"
+    },
+    "id" : "GHSA-x23c-287f-qqv5",
+    "aliases" : [ "CVE-2026-41842" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.19",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.i18n.CookieLocaleResolver.setLocaleContext", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.comment", "org.springframework.web.servlet.resource.AbstractVersionStrategy$FileNameVersionPathStrategy.removeVersion", "org.springframework.web.servlet.resource.CachingResourceResolver.computeKey", "org.springframework.web.servlet.resource.CachingResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.resolveResourceLocations", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.setLocations", "org.springframework.web.servlet.resource.VersionResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.resolveCssClass", "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.writeOptionalAttributes", "org.springframework.web.servlet.tags.form.FormTag.resolveCssClass", "org.springframework.web.servlet.view.ContentNegotiatingViewResolver.resolveViewName", "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.getViewName", "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.transformPath" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring Framework Denial of Service via Versioned Resources in Spring MVC and WebFlux"
+  }, {
+    "priority" : {
+      "rank" : 78,
+      "knownExploited" : false,
+      "epss" : 0.00387,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity HIGH"
+    },
+    "id" : "GHSA-r5w3-xv2f-j59q",
+    "aliases" : [ "CVE-2026-41850" ],
+    "package" : "org.springframework:spring-expression",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.19",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Spring Framework Algorithmic Denial of Service via SpEL Expressions"
+  }, {
+    "priority" : {
+      "rank" : 79,
+      "knownExploited" : false,
+      "epss" : 0.00387,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity MODERATE"
+    },
+    "id" : "GHSA-fpj8-gq4v-p354",
+    "aliases" : [ "BIT-tomcat-2025-66614", "CVE-2025-66614" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.50",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.coyote.http11.Http11Processor.prepareRequest", "org.apache.coyote.http2.Stream.parseAuthority", "org.apache.tomcat.util.net.AbstractEndpoint.getConnections", "org.apache.tomcat.util.net.SecureNio2Channel.processSNI", "org.apache.tomcat.util.net.SecureNioChannel.processSNI" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat - Client certificate verification bypass"
+  }, {
+    "priority" : {
+      "rank" : 80,
+      "knownExploited" : false,
+      "epss" : 0.00387,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity MODERATE"
+    },
+    "id" : "GHSA-wxpp-56q6-5pcg",
+    "aliases" : [ "CVE-2026-41851" ],
+    "package" : "org.springframework:spring-expression",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.19",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Spring Framework Denial of Service via Unbounded Cache in SpEL"
+  }, {
+    "priority" : {
+      "rank" : 81,
+      "knownExploited" : false,
+      "epss" : 0.00381,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity MODERATE"
+    },
+    "id" : "GHSA-5jmj-h7xm-6q6v",
+    "aliases" : [ "CVE-2026-54515" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.9",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.deser.BeanDeserializerBase.createContextual", "com.fasterxml.jackson.databind.deser.impl.ExternalTypeHandler._deserializeAndSet", "com.fasterxml.jackson.databind.deser.impl.ExternalTypeHandler.complete", "com.fasterxml.jackson.databind.deser.impl.UnwrappedPropertyHandler.processUnwrapped", "com.fasterxml.jackson.databind.deser.std.FromStringDeserializer$Std._deserialize" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "jackson-databind has case-insensitive deserialization bypasses per-property @JsonIgnoreProperties"
+  }, {
+    "priority" : {
+      "rank" : 82,
+      "knownExploited" : false,
+      "epss" : 0.00375,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity MODERATE"
+    },
+    "id" : "GHSA-42wg-hm62-jcwg",
+    "aliases" : [ "BIT-tomcat-2025-49124", "CVE-2025-49124" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.42",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Apache Tomcat installer for Windows has an untrusted search path vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 83,
+      "knownExploited" : false,
+      "epss" : 0.0037,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity LOW"
+    },
+    "id" : "GHSA-jhq6-gfmj-v8fx",
+    "aliases" : [ "CVE-2026-10532" ],
+    "package" : "ch.qos.logback:logback-core",
+    "version" : "1.4.11",
+    "fixedVersion" : "1.5.34",
+    "upgrade" : 6,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The vulnerable method is not known"
+    },
+    "summary" : "Logback vulnerable to Object Injection through HardenedObjectInputStream modules"
+  }, {
+    "priority" : {
+      "rank" : 84,
+      "knownExploited" : false,
+      "epss" : 0.0037,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity LOW"
+    },
+    "id" : "GHSA-p47f-322f-whfh",
+    "aliases" : [ "CVE-2026-9828" ],
+    "package" : "ch.qos.logback:logback-core",
+    "version" : "1.4.11",
+    "fixedVersion" : "1.5.33",
+    "upgrade" : 6,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "ch.qos.logback.core.net.HardenedObjectInputStream.<init>", "ch.qos.logback.core.net.HardenedObjectInputStream.isWhitelisted", "ch.qos.logback.core.net.ssl.SSLContextFactoryBean.getProtocol", "ch.qos.logback.core.net.ssl.SSLParametersConfiguration.<init>", "ch.qos.logback.core.net.ssl.SSLParametersConfiguration.configure", "ch.qos.logback.core.net.ssl.SSLParametersConfiguration.getHostnameVerification", "ch.qos.logback.core.net.ssl.SSLParametersConfiguration.setHostnameVerification", "ch.qos.logback.core.rolling.helper.RollingCalendar.computePeriodicityType", "ch.qos.logback.core.status.ViewStatusMessagesServletBase.printStatus" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "QOS.CH Sarl logback logback-core has a deserialization of untrusted data vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 85,
+      "knownExploited" : false,
+      "epss" : 0.00369,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity MODERATE"
+    },
+    "id" : "GHSA-72pg-x5f8-j25j",
+    "aliases" : [ "CVE-2026-41843" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.19",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.i18n.CookieLocaleResolver.setLocaleContext", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.comment", "org.springframework.web.servlet.resource.AbstractVersionStrategy$FileNameVersionPathStrategy.removeVersion", "org.springframework.web.servlet.resource.CachingResourceResolver.computeKey", "org.springframework.web.servlet.resource.CachingResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.resolveResourceLocations", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.setLocations", "org.springframework.web.servlet.resource.VersionResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.resolveCssClass", "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.writeOptionalAttributes", "org.springframework.web.servlet.tags.form.FormTag.resolveCssClass", "org.springframework.web.servlet.view.ContentNegotiatingViewResolver.resolveViewName", "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.getViewName", "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.transformPath" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring Framework Path Traversal via Versioned Static Resources in Spring MVC and WebFlux"
+  }, {
+    "priority" : {
+      "rank" : 86,
+      "knownExploited" : false,
+      "epss" : 0.00365,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity LOW"
+    },
+    "id" : "GHSA-9m89-8frq-c98c",
+    "aliases" : [ "BIT-tomcat-2026-43514", "CVE-2026-43514" ],
+    "package" : "org.apache.tomcat.embed:tomcat-embed-core",
+    "version" : "10.1.16",
+    "fixedVersion" : "10.1.55",
+    "upgrade" : 2,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.apache.catalina.realm.DigestCredentialHandlerBase.equals", "org.apache.coyote.ajp.AjpProcessor.prepareRequest" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Apache Tomcat - AJP secret compared in non-constant time"
+  }, {
+    "priority" : {
+      "rank" : 87,
+      "knownExploited" : false,
+      "epss" : 0.00354,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.4%; severity MODERATE"
+    },
+    "id" : "GHSA-6p4f-wcwh-5vvm",
+    "aliases" : [ "CVE-2026-22745" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.18",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.resource.CachingResourceResolver.getContentCodingKey", "org.springframework.web.servlet.resource.EncodedResourceResolver.getAcceptEncoding", "org.springframework.web.servlet.resource.EncodedResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.getResource", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.handleRequest" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring MVC and WebFlux applications are vulnerable to Denial of Service attacks when resolving static resources"
+  }, {
+    "priority" : {
+      "rank" : 88,
+      "knownExploited" : false,
+      "epss" : 0.00346,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.3%; severity MODERATE"
+    },
+    "id" : "GHSA-5gvw-p9qm-jgwh",
+    "aliases" : [ "CVE-2026-59889" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.9",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "No path found",
+      "reason" : "It only runs for classes that use @JsonUnwrapped, and none was found",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.deser.impl.UnwrappedPropertyHandler.processUnwrapped" ],
+      "methodsFrom" : "Checked by hand",
+      "approximate" : false
+    },
+    "summary" : "jackson-databind: @JsonView bypassed for @JsonUnwrapped container properties on deserialization"
+  }, {
+    "priority" : {
+      "rank" : 89,
+      "knownExploited" : false,
+      "epss" : 0.00339,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.3%; severity MODERATE"
+    },
+    "id" : "GHSA-mq64-j8f9-9gcj",
+    "aliases" : [ "CVE-2026-41841" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.19",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.i18n.CookieLocaleResolver.setLocaleContext", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.comment", "org.springframework.web.servlet.resource.AbstractVersionStrategy$FileNameVersionPathStrategy.removeVersion", "org.springframework.web.servlet.resource.CachingResourceResolver.computeKey", "org.springframework.web.servlet.resource.CachingResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.resolveResourceLocations", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.setLocations", "org.springframework.web.servlet.resource.VersionResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.resolveCssClass", "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.writeOptionalAttributes", "org.springframework.web.servlet.tags.form.FormTag.resolveCssClass", "org.springframework.web.servlet.view.ContentNegotiatingViewResolver.resolveViewName", "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.getViewName", "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.transformPath" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring Framework Information Disclosure via Static Resource Cache in Spring MVC and WebFlux"
+  }, {
+    "priority" : {
+      "rank" : 90,
+      "knownExploited" : false,
+      "epss" : 0.00335,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 0.3%; severity LOW"
+    },
+    "id" : "GHSA-659m-px2c-25wj",
+    "aliases" : [ "CVE-2026-41848" ],
+    "package" : "org.springframework:spring-core",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.19",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.util.AntPathMatcher$AntPathStringMatcher.matchStrings", "org.springframework.util.AntPathMatcher.matchStrings" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework Denial of Service via AntPathMatcher"
+  }, {
+    "priority" : {
+      "rank" : 91,
+      "knownExploited" : false,
+      "epss" : 0.00324,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.3%; severity HIGH"
+    },
+    "id" : "GHSA-96vf-qc2m-7q49",
+    "aliases" : [ "CVE-2026-59282" ],
+    "package" : "org.springframework:spring-beans",
+    "version" : "6.1.1",
+    "fixedVersion" : "7.0.9",
+    "upgrade" : 12,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.beans.AbstractNestablePropertyAccessor.getPropertyValue", "org.springframework.beans.TypeConverterDelegate.attemptToConvertStringToEnum" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring Framework denial of service via unbounded list growth in data binding"
+  }, {
+    "priority" : {
+      "rank" : 92,
+      "knownExploited" : false,
+      "epss" : 0.00309,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.3%; severity MODERATE"
+    },
+    "id" : "GHSA-3pjw-73gf-8qr5",
+    "aliases" : [ "CVE-2026-59888" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.8",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.introspect.POJOPropertiesCollector._renameUsing" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "jackson-databind: @JsonIgnore on a Record property is bypassed with a PropertyNamingStrategy"
+  }, {
+    "priority" : {
+      "rank" : 93,
+      "knownExploited" : false,
+      "epss" : 0.00288,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.3%; severity MODERATE"
+    },
+    "id" : "GHSA-hgj6-7826-r7m5",
+    "aliases" : [ "CVE-2026-54514" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.8",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.deser.std.FromStringDeserializer$Std._deserialize" ],
+      "methodsFrom" : "Checked by hand",
+      "approximate" : false
+    },
+    "summary" : "jackson-databind: InetSocketAddress deserialization triggers eager DNS resolution (SSRF)"
+  }, {
+    "priority" : {
+      "rank" : 94,
+      "knownExploited" : false,
+      "epss" : 0.00271,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.3%; severity MODERATE"
+    },
+    "id" : "GHSA-vvgp-rfg2-7rr6",
+    "aliases" : [ "CVE-2026-77310" ],
+    "package" : "com.fasterxml.jackson.core:jackson-databind",
+    "version" : "2.15.3",
+    "fixedVersion" : "2.18.9",
+    "upgrade" : 5,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "com.fasterxml.jackson.databind.deser.std.FromStringDeserializer$Std._deserialize", "com.fasterxml.jackson.databind.deser.std.FromStringDeserializer$StringBufferDeserializer._deserialize", "com.fasterxml.jackson.databind.deser.std.FromStringDeserializer$StringBuilderDeserializer._deserialize", "com.fasterxml.jackson.databind.deser.std.FromStringDeserializer._deserialize" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "jackson-databind: Incomplete fix for CVE-2026-54514: eager DNS resolution (SSRF) still present in InetAddress deserialization"
+  }, {
+    "priority" : {
+      "rank" : 95,
+      "knownExploited" : false,
+      "epss" : 0.0025,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 0.3%; severity LOW"
+    },
+    "id" : "GHSA-wg35-8jpf-2xv3",
+    "aliases" : [ "CVE-2026-22741" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.18",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.resource.CachingResourceResolver.getContentCodingKey", "org.springframework.web.servlet.resource.EncodedResourceResolver.getAcceptEncoding", "org.springframework.web.servlet.resource.EncodedResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.getResource", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.handleRequest" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring MVC and WebFlux applications are vulnerable to cache poisoning when resolving static resources."
+  }, {
+    "priority" : {
+      "rank" : 96,
+      "knownExploited" : false,
+      "epss" : 0.00226,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 0.2%; severity LOW"
+    },
+    "id" : "GHSA-6v67-2wr5-gvf4",
+    "aliases" : [ "CVE-2024-12801" ],
+    "package" : "ch.qos.logback:logback-core",
+    "version" : "1.4.11",
+    "fixedVersion" : "1.5.13",
+    "upgrade" : 6,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "ch.qos.logback.core.joran.event.SaxEventRecorder.buildSaxParser", "ch.qos.logback.core.joran.event.SaxEventRecorder.error", "ch.qos.logback.core.joran.event.SaxEventRecorder.fatalError", "ch.qos.logback.core.joran.event.SaxEventRecorder.warning" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "QOS.CH logback-core Server-Side Request Forgery vulnerability"
+  }, {
+    "priority" : {
+      "rank" : 97,
+      "knownExploited" : false,
+      "epss" : 0.00214,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.2%; severity MODERATE"
+    },
+    "id" : "GHSA-25qh-j22f-pwp8",
+    "aliases" : [ "CVE-2025-11226" ],
+    "package" : "ch.qos.logback:logback-core",
+    "version" : "1.4.11",
+    "fixedVersion" : "1.5.19",
+    "upgrade" : 6,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "ch.qos.logback.core.model.processor.conditional.IfModelHandler.handle" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "QOS.CH logback-core is vulnerable to Arbitrary Code Execution through file processing"
+  }, {
+    "priority" : {
+      "rank" : 98,
+      "knownExploited" : false,
+      "epss" : 0.00186,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.2%; severity MODERATE"
+    },
+    "id" : "GHSA-cjpg-rgq5-fr37",
+    "aliases" : [ "CVE-2026-41853" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.19",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.i18n.CookieLocaleResolver.setLocaleContext", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.comment", "org.springframework.web.servlet.resource.AbstractVersionStrategy$FileNameVersionPathStrategy.removeVersion", "org.springframework.web.servlet.resource.CachingResourceResolver.computeKey", "org.springframework.web.servlet.resource.CachingResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.resolveResourceLocations", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.setLocations", "org.springframework.web.servlet.resource.VersionResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.resolveCssClass", "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.writeOptionalAttributes", "org.springframework.web.servlet.tags.form.FormTag.resolveCssClass", "org.springframework.web.servlet.view.ContentNegotiatingViewResolver.resolveViewName", "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.getViewName", "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.transformPath" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring Framework Multipart Request Smuggling in Spring MVC and WebFlux"
+  }, {
+    "priority" : {
+      "rank" : 99,
+      "knownExploited" : false,
+      "epss" : 0.00185,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.2%; severity MODERATE"
+    },
+    "id" : "GHSA-549f-4rpc-3rw9",
+    "aliases" : [ "CVE-2026-59281" ],
+    "package" : "org.springframework:spring-web",
+    "version" : "6.1.1",
+    "fixedVersion" : "7.0.9",
+    "upgrade" : 12,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.bind.EscapedErrors.getFieldErrors" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework Cross-site Scripting via EscapedErrors"
+  }, {
+    "priority" : {
+      "rank" : 100,
+      "knownExploited" : false,
+      "epss" : 0.00177,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 0.2%; severity LOW"
+    },
+    "id" : "GHSA-9f52-rjqv-25qv",
+    "aliases" : [ "CVE-2026-41852" ],
+    "package" : "org.springframework:spring-expression",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.19",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "The fix changed too many methods to tell which one is vulnerable"
+    },
+    "summary" : "Spring Framework Arbitrary Method Invocation in SpEL Expressions"
+  }, {
+    "priority" : {
+      "rank" : 101,
+      "knownExploited" : false,
+      "epss" : 0.00174,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 0.2%; severity LOW"
+    },
+    "id" : "GHSA-qqpg-mvqg-649v",
+    "aliases" : [ "CVE-2026-1225" ],
+    "package" : "ch.qos.logback:logback-core",
+    "version" : "1.4.11",
+    "fixedVersion" : "1.5.25",
+    "upgrade" : 6,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "ch.qos.logback.core.model.processor.DefaultProcessor.allDependenciesStarted", "ch.qos.logback.core.model.processor.DefaultProcessor.dependencyIsADirectSubmodel", "ch.qos.logback.core.model.processor.DependencyDefinition.<init>", "ch.qos.logback.core.model.processor.DependencyDefinition.getDependee", "ch.qos.logback.core.model.processor.ModelInterpretationContext.getDependeeNamesForModel", "ch.qos.logback.core.model.processor.ModelInterpretationContext.hasDependers", "ch.qos.logback.core.model.processor.ModelInterpretationContext.isNamedDependeeStarted" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Logback allows an attacker to instantiate classes already present on the class path"
+  }, {
+    "priority" : {
+      "rank" : 102,
+      "knownExploited" : false,
+      "epss" : 0.00161,
+      "severity" : "HIGH",
+      "reason" : "Not in CISA KEV; EPSS 0.2%; severity HIGH"
+    },
+    "id" : "GHSA-3chg-m5w7-qfv5",
+    "aliases" : [ "CVE-2026-41845" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.19",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.i18n.CookieLocaleResolver.setLocaleContext", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.comment", "org.springframework.web.servlet.resource.AbstractVersionStrategy$FileNameVersionPathStrategy.removeVersion", "org.springframework.web.servlet.resource.CachingResourceResolver.computeKey", "org.springframework.web.servlet.resource.CachingResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.resolveResourceLocations", "org.springframework.web.servlet.resource.ResourceHttpRequestHandler.setLocations", "org.springframework.web.servlet.resource.VersionResourceResolver.resolveResourceInternal", "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.resolveCssClass", "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.writeOptionalAttributes", "org.springframework.web.servlet.tags.form.FormTag.resolveCssClass", "org.springframework.web.servlet.view.ContentNegotiatingViewResolver.resolveViewName", "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.getViewName", "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.transformPath" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring Framework Cross-site Scripting via JavaScriptUtils"
+  }, {
+    "priority" : {
+      "rank" : 103,
+      "knownExploited" : false,
+      "epss" : 0.00152,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.2%; severity MODERATE"
+    },
+    "id" : "GHSA-957g-f97v-vppc",
+    "aliases" : [ "CVE-2026-41846" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.19",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.resolveCssClass", "org.springframework.web.servlet.tags.form.AbstractHtmlElementTag.writeOptionalAttributes", "org.springframework.web.servlet.tags.form.FormTag.resolveCssClass" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework Cross-site Scripting via JSP Form Tags"
+  }, {
+    "priority" : {
+      "rank" : 104,
+      "knownExploited" : false,
+      "epss" : 0.00145,
+      "severity" : "MODERATE",
+      "reason" : "Not in CISA KEV; EPSS 0.1%; severity MODERATE"
+    },
+    "id" : "GHSA-h3qp-gqrc-q736",
+    "aliases" : [ "CVE-2026-41844" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.19",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.getViewName", "org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator.transformPath" ],
+      "methodsFrom" : "Fix commit",
+      "approximate" : false
+    },
+    "summary" : "Spring Framework Open Redirect in Spring MVC and WebFlux"
+  }, {
+    "priority" : {
+      "rank" : 105,
+      "knownExploited" : false,
+      "epss" : 0.00136,
+      "severity" : "LOW",
+      "reason" : "Not in CISA KEV; EPSS 0.1%; severity LOW"
+    },
+    "id" : "GHSA-6hcq-hmm3-jj3c",
+    "aliases" : [ "CVE-2026-22735" ],
+    "package" : "org.springframework:spring-webmvc",
+    "version" : "6.1.1",
+    "fixedVersion" : "6.2.17",
+    "upgrade" : 3,
+    "reachability" : {
+      "verdict" : "Unknown",
+      "reason" : "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints",
+      "vulnerableMethods" : [ "org.springframework.web.servlet.function.AbstractServerResponse.writeHeaders", "org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodProcessor.determineCompatibleMediaTypes", "org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodProcessor.writeWithMessageConverters", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.<init>", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.append", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.build", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.comment", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.data", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.id", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.name", "org.springframework.web.servlet.mvc.method.annotation.SseEmitter$SseEventBuilderImpl.saveAppendedText", "org.springframework.web.servlet.view.script.ScriptTemplateView.getResource", "org.springframework.web.servlet.view.script.ScriptTemplateView.setResourceLoaderPath" ],
+      "methodsFrom" : "Version comparison",
+      "approximate" : true
+    },
+    "summary" : "Spring MVC and WebFlux has Server Sent Event stream corruption"
+  } ],
+  "upgrades" : [ {
+    "id" : 1,
+    "after" : null,
+    "packages" : [ "org.springframework.boot:spring-boot", "org.springframework.boot:spring-boot-autoconfigure" ],
+    "from" : "3.2.0",
+    "to" : "3.5.14",
+    "published" : true,
+    "newMajorVersion" : false,
+    "declared" : false,
+    "fixes" : [ 74 ],
+    "stillAffectedBy" : [ "GHSA-ggg2-9786-hwc8", "GHSA-qrf8-rpgm-gx6r" ],
+    "how" : "Raise the Spring Boot version of the project to 3.5.14. In Maven that is the version of spring-boot-starter-parent, or of the spring-boot-dependencies import. This also moves the libraries Spring Boot manages, so do it first and scan again. This is more than a patch release, so test the application afterwards.",
+    "codeCheck" : {
+      "result" : "No breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ ]
+    }
+  }, {
+    "id" : 2,
+    "after" : 1,
+    "packages" : [ "org.apache.tomcat.embed:tomcat-embed-core", "org.apache.tomcat.embed:tomcat-embed-el", "org.apache.tomcat.embed:tomcat-embed-websocket" ],
+    "from" : "10.1.16",
+    "to" : "10.1.62",
+    "published" : true,
+    "newMajorVersion" : false,
+    "declared" : false,
+    "fixes" : [ 1, 3, 5, 6, 7, 8, 10, 11, 13, 14, 16, 19, 22, 23, 26, 27, 28, 29, 30, 31, 33, 34, 35, 42, 43, 45, 47, 49, 50, 51, 52, 53, 59, 60, 66, 67, 68, 79, 82, 86 ],
+    "stillAffectedBy" : [ ],
+    "how" : "Do upgrade 1 (Spring Boot) first and scan again, because it may already fix this. If it does not: You do not declare this yourself. Add this to pom.xml to override the version that your other dependencies bring in.",
+    "maven" : "<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>org.apache.tomcat.embed</groupId>\n      <artifactId>tomcat-embed-core</artifactId>\n      <version>10.1.62</version>\n    </dependency>\n    <dependency>\n      <groupId>org.apache.tomcat.embed</groupId>\n      <artifactId>tomcat-embed-el</artifactId>\n      <version>10.1.62</version>\n    </dependency>\n    <dependency>\n      <groupId>org.apache.tomcat.embed</groupId>\n      <artifactId>tomcat-embed-websocket</artifactId>\n      <version>10.1.62</version>\n    </dependency>\n  </dependencies>\n</dependencyManagement>",
+    "codeCheck" : {
+      "result" : "No breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ ]
+    }
+  }, {
+    "id" : 3,
+    "after" : 1,
+    "packages" : [ "org.springframework:spring-core", "org.springframework:spring-jcl", "org.springframework:spring-web", "org.springframework:spring-beans", "org.springframework:spring-webmvc", "org.springframework:spring-aop", "org.springframework:spring-context", "org.springframework:spring-expression" ],
+    "from" : "6.1.1",
+    "to" : "6.2.19",
+    "published" : true,
+    "newMajorVersion" : false,
+    "declared" : false,
+    "fixes" : [ 4, 9, 15, 24, 25, 36, 44, 55, 56, 57, 69, 72, 73, 77, 78, 80, 85, 87, 89, 90, 95, 98, 100, 102, 103, 104, 105 ],
+    "stillAffectedBy" : [ "GHSA-cqhh-73qg-8434", "GHSA-j9f9-w8pj-32f8", "GHSA-pc63-qcmh-9cmg", "GHSA-53cv-4frm-9p27", "GHSA-549f-4rpc-3rw9", "GHSA-96vf-qc2m-7q49" ],
+    "how" : "Do upgrade 1 (Spring Boot) first and scan again, because it may already fix this. If it does not: You do not declare this yourself. Add this to pom.xml to override the version that your other dependencies bring in. This is more than a patch release, so test the application afterwards.",
+    "maven" : "<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-core</artifactId>\n      <version>6.2.19</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-jcl</artifactId>\n      <version>6.2.19</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-web</artifactId>\n      <version>6.2.19</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-beans</artifactId>\n      <version>6.2.19</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-webmvc</artifactId>\n      <version>6.2.19</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-aop</artifactId>\n      <version>6.2.19</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-context</artifactId>\n      <version>6.2.19</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-expression</artifactId>\n      <version>6.2.19</version>\n    </dependency>\n  </dependencies>\n</dependencyManagement>",
+    "codeCheck" : {
+      "result" : "No breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ ]
+    }
+  }, {
+    "id" : 4,
+    "after" : 1,
+    "packages" : [ "org.apache.pdfbox:pdfbox", "org.apache.pdfbox:fontbox" ],
+    "from" : "2.0.20",
+    "to" : "2.0.24",
+    "published" : true,
+    "newMajorVersion" : false,
+    "declared" : true,
+    "fixes" : [ 17, 18, 20, 21 ],
+    "stillAffectedBy" : [ ],
+    "how" : "Do upgrade 1 (Spring Boot) first and scan again, because it may already fix this. If it does not: You declare this yourself. If pom.xml gives it a version, change that to 2.0.24. Otherwise add this, which overrides the version it inherits.",
+    "maven" : "<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>org.apache.pdfbox</groupId>\n      <artifactId>pdfbox</artifactId>\n      <version>2.0.24</version>\n    </dependency>\n    <dependency>\n      <groupId>org.apache.pdfbox</groupId>\n      <artifactId>fontbox</artifactId>\n      <version>2.0.24</version>\n    </dependency>\n  </dependencies>\n</dependencyManagement>",
+    "codeCheck" : {
+      "result" : "No breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ ]
+    }
+  }, {
+    "id" : 5,
+    "after" : 1,
+    "packages" : [ "com.fasterxml.jackson.core:jackson-databind", "com.fasterxml.jackson.core:jackson-annotations", "com.fasterxml.jackson.core:jackson-core" ],
+    "from" : "2.15.3",
+    "to" : "2.18.11",
+    "published" : true,
+    "newMajorVersion" : false,
+    "declared" : false,
+    "fixes" : [ 37, 38, 48, 54, 58, 61, 63, 64, 71, 76, 81, 88, 92, 93, 94 ],
+    "stillAffectedBy" : [ ],
+    "how" : "Do upgrade 1 (Spring Boot) first and scan again, because it may already fix this. If it does not: You do not declare this yourself. Add this to pom.xml to override the version that your other dependencies bring in. This is more than a patch release, so test the application afterwards.",
+    "maven" : "<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>com.fasterxml.jackson.core</groupId>\n      <artifactId>jackson-databind</artifactId>\n      <version>2.18.11</version>\n    </dependency>\n    <dependency>\n      <groupId>com.fasterxml.jackson.core</groupId>\n      <artifactId>jackson-annotations</artifactId>\n      <version>2.18.11</version>\n    </dependency>\n    <dependency>\n      <groupId>com.fasterxml.jackson.core</groupId>\n      <artifactId>jackson-core</artifactId>\n      <version>2.18.11</version>\n    </dependency>\n  </dependencies>\n</dependencyManagement>",
+    "codeCheck" : {
+      "result" : "No breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ ]
+    }
+  }, {
+    "id" : 6,
+    "after" : 1,
+    "packages" : [ "ch.qos.logback:logback-classic", "ch.qos.logback:logback-core" ],
+    "from" : "1.4.11",
+    "to" : "1.5.34",
+    "published" : true,
+    "newMajorVersion" : false,
+    "declared" : false,
+    "fixes" : [ 39, 40, 70, 83, 84, 96, 97, 101 ],
+    "stillAffectedBy" : [ ],
+    "how" : "Do upgrade 1 (Spring Boot) first and scan again, because it may already fix this. If it does not: You do not declare this yourself. Add this to pom.xml to override the version that your other dependencies bring in. This is more than a patch release, so test the application afterwards.",
+    "maven" : "<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>ch.qos.logback</groupId>\n      <artifactId>logback-classic</artifactId>\n      <version>1.5.34</version>\n    </dependency>\n    <dependency>\n      <groupId>ch.qos.logback</groupId>\n      <artifactId>logback-core</artifactId>\n      <version>1.5.34</version>\n    </dependency>\n  </dependencies>\n</dependencyManagement>",
+    "codeCheck" : {
+      "result" : "No breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ ]
+    }
+  }, {
+    "id" : 7,
+    "after" : 1,
+    "packages" : [ "org.apache.logging.log4j:log4j-to-slf4j", "org.apache.logging.log4j:log4j-api" ],
+    "from" : "2.21.1",
+    "to" : "2.25.5",
+    "published" : true,
+    "newMajorVersion" : false,
+    "declared" : false,
+    "fixes" : [ 62 ],
+    "stillAffectedBy" : [ ],
+    "how" : "Do upgrade 1 (Spring Boot) first and scan again, because it may already fix this. If it does not: You do not declare this yourself. Add this to pom.xml to override the version that your other dependencies bring in. This is more than a patch release, so test the application afterwards.",
+    "maven" : "<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>org.apache.logging.log4j</groupId>\n      <artifactId>log4j-to-slf4j</artifactId>\n      <version>2.25.5</version>\n    </dependency>\n    <dependency>\n      <groupId>org.apache.logging.log4j</groupId>\n      <artifactId>log4j-api</artifactId>\n      <version>2.25.5</version>\n    </dependency>\n  </dependencies>\n</dependencyManagement>",
+    "codeCheck" : {
+      "result" : "No breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ ]
+    }
+  }, {
+    "id" : 8,
+    "after" : 1,
+    "packages" : [ "org.yaml:snakeyaml" ],
+    "from" : "1.33",
+    "to" : "2.0",
+    "published" : true,
+    "newMajorVersion" : true,
+    "declared" : true,
+    "fixes" : [ 2 ],
+    "stillAffectedBy" : [ ],
+    "how" : "Do upgrade 1 (Spring Boot) first and scan again, because it may already fix this. If it does not: You declare this yourself. If pom.xml gives it a version, change that to 2.0. Otherwise add this, which overrides the version it inherits. This is a new major version, which can need changes to your code.",
+    "maven" : "<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>org.yaml</groupId>\n      <artifactId>snakeyaml</artifactId>\n      <version>2.0</version>\n    </dependency>\n  </dependencies>\n</dependencyManagement>",
+    "codeCheck" : {
+      "result" : "Breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ {
+        "change" : "Signature changed",
+        "class" : "bench.Documents",
+        "method" : "safeYaml",
+        "line" : 36,
+        "before" : "public org.yaml.snakeyaml.constructor.SafeConstructor()",
+        "after" : [ "public org.yaml.snakeyaml.constructor.SafeConstructor(org.yaml.snakeyaml.LoaderOptions)" ]
+      }, {
+        "change" : "Signature changed",
+        "class" : "bench.Documents",
+        "method" : "settings",
+        "line" : 41,
+        "before" : "public org.yaml.snakeyaml.constructor.Constructor(java.lang.Class)",
+        "after" : [ "public org.yaml.snakeyaml.constructor.Constructor(org.yaml.snakeyaml.LoaderOptions)", "public org.yaml.snakeyaml.constructor.Constructor(java.lang.Class, org.yaml.snakeyaml.LoaderOptions)", "public org.yaml.snakeyaml.constructor.Constructor(org.yaml.snakeyaml.TypeDescription, org.yaml.snakeyaml.LoaderOptions)", "public org.yaml.snakeyaml.constructor.Constructor(org.yaml.snakeyaml.TypeDescription, java.util.Collection, org.yaml.snakeyaml.LoaderOptions)", "public org.yaml.snakeyaml.constructor.Constructor(java.lang.String, org.yaml.snakeyaml.LoaderOptions) throws java.lang.ClassNotFoundException" ]
+      }, {
+        "change" : "Signature changed",
+        "class" : "bench.Documents",
+        "method" : "writeShort",
+        "line" : 62,
+        "before" : "public org.yaml.snakeyaml.representer.Representer()",
+        "after" : [ "public org.yaml.snakeyaml.representer.Representer(org.yaml.snakeyaml.DumperOptions)" ]
+      }, {
+        "change" : "Signature changed",
+        "class" : "bench.Documents$Strict",
+        "method" : "<init>",
+        "line" : 72,
+        "before" : "public org.yaml.snakeyaml.constructor.SafeConstructor()",
+        "after" : [ "public org.yaml.snakeyaml.constructor.SafeConstructor(org.yaml.snakeyaml.LoaderOptions)" ]
+      } ]
+    }
+  }, {
+    "id" : 9,
+    "after" : 1,
+    "packages" : [ "org.apache.xmlbeans:xmlbeans" ],
+    "from" : "2.6.0",
+    "to" : "3.0.0",
+    "published" : true,
+    "newMajorVersion" : true,
+    "declared" : false,
+    "fixes" : [ 12 ],
+    "stillAffectedBy" : [ ],
+    "how" : "Do upgrade 1 (Spring Boot) first and scan again, because it may already fix this. If it does not: You do not declare this yourself. Add this to pom.xml to override the version that your other dependencies bring in. This is a new major version, which can need changes to your code.",
+    "maven" : "<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>org.apache.xmlbeans</groupId>\n      <artifactId>xmlbeans</artifactId>\n      <version>3.0.0</version>\n    </dependency>\n  </dependencies>\n</dependencyManagement>",
+    "codeCheck" : {
+      "result" : "No breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ ]
+    }
+  }, {
+    "id" : 10,
+    "after" : 1,
+    "packages" : [ "org.apache.poi:poi-ooxml", "org.apache.poi:poi" ],
+    "from" : "3.17",
+    "to" : "5.4.0",
+    "published" : true,
+    "newMajorVersion" : true,
+    "declared" : true,
+    "fixes" : [ 32, 41 ],
+    "stillAffectedBy" : [ ],
+    "how" : "Do upgrade 1 (Spring Boot) first and scan again, because it may already fix this. If it does not: You declare this yourself. If pom.xml gives it a version, change that to 5.4.0. Otherwise add this, which overrides the version it inherits. This is a new major version, which can need changes to your code.",
+    "maven" : "<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>org.apache.poi</groupId>\n      <artifactId>poi-ooxml</artifactId>\n      <version>5.4.0</version>\n    </dependency>\n    <dependency>\n      <groupId>org.apache.poi</groupId>\n      <artifactId>poi</artifactId>\n      <version>5.4.0</version>\n    </dependency>\n  </dependencies>\n</dependencyManagement>",
+    "codeCheck" : {
+      "result" : "Breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ {
+        "change" : "Method removed",
+        "class" : "bench.Sheets",
+        "method" : "type",
+        "line" : 22,
+        "before" : "public abstract org.apache.poi.ss.usermodel.CellType org.apache.poi.ss.usermodel.Cell.getCellTypeEnum()",
+        "after" : [ ]
+      }, {
+        "change" : "Signature changed",
+        "class" : "bench.Sheets",
+        "method" : "isText",
+        "line" : 33,
+        "before" : "public abstract int org.apache.poi.ss.usermodel.Cell.getCellType()",
+        "after" : [ "public abstract org.apache.poi.ss.usermodel.CellType org.apache.poi.ss.usermodel.Cell.getCellType()" ]
+      }, {
+        "change" : "Signature changed",
+        "class" : "bench.Sheets",
+        "method" : "oldStyle",
+        "line" : 57,
+        "before" : "public abstract short org.apache.poi.ss.usermodel.CellStyle.getAlignment()",
+        "after" : [ "public abstract org.apache.poi.ss.usermodel.HorizontalAlignment org.apache.poi.ss.usermodel.CellStyle.getAlignment()" ]
+      }, {
+        "change" : "Signature changed",
+        "class" : "bench.Sheets",
+        "method" : "oldFont",
+        "line" : 71,
+        "before" : "public abstract short org.apache.poi.ss.usermodel.Font.getIndex()",
+        "after" : [ "public abstract int org.apache.poi.ss.usermodel.Font.getIndex()" ]
+      }, {
+        "change" : "Signature changed",
+        "class" : "bench.Sheets",
+        "method" : "color",
+        "line" : 98,
+        "before" : "public org.apache.poi.xssf.usermodel.XSSFColor(java.awt.Color)",
+        "after" : [ "public org.apache.poi.xssf.usermodel.XSSFColor()", "public org.apache.poi.xssf.usermodel.XSSFColor(org.apache.poi.xssf.usermodel.IndexedColorMap)", "public org.apache.poi.xssf.usermodel.XSSFColor(java.awt.Color, org.apache.poi.xssf.usermodel.IndexedColorMap)", "public org.apache.poi.xssf.usermodel.XSSFColor(byte[], org.apache.poi.xssf.usermodel.IndexedColorMap)", "public org.apache.poi.xssf.usermodel.XSSFColor(byte[])" ]
+      } ]
+    }
+  }, {
+    "id" : 11,
+    "after" : 1,
+    "packages" : [ "org.apache.poi:poi-ooxml", "org.apache.poi:poi", "org.apache.poi:poi-ooxml-schemas" ],
+    "from" : "3.17",
+    "to" : "4.1.1",
+    "published" : true,
+    "newMajorVersion" : true,
+    "declared" : true,
+    "fixes" : [ 41 ],
+    "stillAffectedBy" : [ "GHSA-gmg8-593g-7mv3" ],
+    "how" : "Do upgrade 1 (Spring Boot) first and scan again, because it may already fix this. If it does not: You declare this yourself. If pom.xml gives it a version, change that to 4.1.1. Otherwise add this, which overrides the version it inherits. This is a new major version, which can need changes to your code.",
+    "maven" : "<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>org.apache.poi</groupId>\n      <artifactId>poi-ooxml</artifactId>\n      <version>4.1.1</version>\n    </dependency>\n    <dependency>\n      <groupId>org.apache.poi</groupId>\n      <artifactId>poi</artifactId>\n      <version>4.1.1</version>\n    </dependency>\n    <dependency>\n      <groupId>org.apache.poi</groupId>\n      <artifactId>poi-ooxml-schemas</artifactId>\n      <version>4.1.1</version>\n    </dependency>\n  </dependencies>\n</dependencyManagement>",
+    "codeCheck" : {
+      "result" : "Breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ {
+        "change" : "Signature changed",
+        "class" : "bench.Sheets",
+        "method" : "isText",
+        "line" : 33,
+        "before" : "public abstract int org.apache.poi.ss.usermodel.Cell.getCellType()",
+        "after" : [ "public abstract org.apache.poi.ss.usermodel.CellType org.apache.poi.ss.usermodel.Cell.getCellType()" ]
+      }, {
+        "change" : "Signature changed",
+        "class" : "bench.Sheets",
+        "method" : "oldStyle",
+        "line" : 57,
+        "before" : "public abstract short org.apache.poi.ss.usermodel.CellStyle.getAlignment()",
+        "after" : [ "public abstract org.apache.poi.ss.usermodel.HorizontalAlignment org.apache.poi.ss.usermodel.CellStyle.getAlignment()" ]
+      } ]
+    }
+  }, {
+    "id" : 12,
+    "after" : 1,
+    "packages" : [ "org.springframework:spring-core", "org.springframework:spring-web", "org.springframework:spring-beans", "org.springframework:spring-webmvc", "org.springframework:spring-aop", "org.springframework:spring-context", "org.springframework:spring-expression" ],
+    "from" : "6.1.1",
+    "to" : "7.0.9",
+    "published" : true,
+    "newMajorVersion" : true,
+    "declared" : false,
+    "fixes" : [ 4, 9, 15, 24, 25, 36, 44, 55, 56, 57, 65, 69, 72, 73, 75, 77, 78, 80, 85, 87, 89, 90, 91, 95, 98, 99, 100, 102, 103, 104, 105 ],
+    "stillAffectedBy" : [ ],
+    "how" : "Do upgrade 1 (Spring Boot) first and scan again, because it may already fix this. If it does not: You do not declare this yourself. Add this to pom.xml to override the version that your other dependencies bring in. This is a new major version, which can need changes to your code.",
+    "maven" : "<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-core</artifactId>\n      <version>7.0.9</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-web</artifactId>\n      <version>7.0.9</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-beans</artifactId>\n      <version>7.0.9</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-webmvc</artifactId>\n      <version>7.0.9</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-aop</artifactId>\n      <version>7.0.9</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-context</artifactId>\n      <version>7.0.9</version>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework</groupId>\n      <artifactId>spring-expression</artifactId>\n      <version>7.0.9</version>\n    </dependency>\n  </dependencies>\n</dependencyManagement>",
+    "codeCheck" : {
+      "result" : "No breaking changes found",
+      "reason" : null,
+      "breakingChanges" : [ ]
+    }
+  } ],
+  "upgradeCheckLimits" : "Only the application's own use of a library is checked: names, types and checked exceptions. Changes in behaviour are not detected, and neither are changed generic types, calls through reflection, or problems between libraries. Run your tests after every upgrade.",
+  "notChecked" : [ ],
+  "checked" : [ "commons-codec:commons-codec:1.16.0", "org.apache.commons:commons-collections4:4.1", "com.github.virtuald:curvesapi:1.04", "org.apache.pdfbox:pdfbox:2.0.20", "org.apache.pdfbox:fontbox:2.0.20", "commons-logging:commons-logging:1.2", "org.yaml:snakeyaml:1.33", "ch.qos.logback:logback-classic:1.4.11", "ch.qos.logback:logback-core:1.4.11", "org.slf4j:slf4j-api:2.0.9", "org.apache.logging.log4j:log4j-to-slf4j:2.21.1", "org.apache.logging.log4j:log4j-api:2.21.1", "org.slf4j:jul-to-slf4j:2.0.9", "jakarta.annotation:jakarta.annotation-api:2.1.1", "com.fasterxml.jackson.core:jackson-databind:2.15.3", "com.fasterxml.jackson.core:jackson-annotations:2.15.3", "com.fasterxml.jackson.core:jackson-core:2.15.3", "com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.15.3", "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.3", "com.fasterxml.jackson.module:jackson-module-parameter-names:2.15.3", "org.apache.poi:poi-ooxml:3.17", "org.apache.poi:poi:3.17", "org.apache.poi:poi-ooxml-schemas:3.17", "org.apache.xmlbeans:xmlbeans:2.6.0", "stax:stax-api:1.0.1", "org.springframework.boot:spring-boot:3.2.0", "org.springframework.boot:spring-boot-autoconfigure:3.2.0", "org.springframework:spring-core:6.1.1", "org.springframework:spring-jcl:6.1.1", "org.apache.tomcat.embed:tomcat-embed-core:10.1.16", "org.apache.tomcat.embed:tomcat-embed-el:10.1.16", "org.apache.tomcat.embed:tomcat-embed-websocket:10.1.16", "org.springframework:spring-web:6.1.1", "org.springframework:spring-beans:6.1.1", "io.micrometer:micrometer-observation:1.12.0", "io.micrometer:micrometer-commons:1.12.0", "org.springframework:spring-webmvc:6.1.1", "org.springframework:spring-aop:6.1.1", "org.springframework:spring-context:6.1.1", "org.springframework:spring-expression:6.1.1", "org.springframework.boot:spring-boot-jarmode-layertools:3.2.0" ]
+}

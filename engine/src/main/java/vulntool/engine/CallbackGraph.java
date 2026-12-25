@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import sootup.callgraph.MutableCallGraph;
 import sootup.callgraph.RapidTypeAnalysisAlgorithm;
 import sootup.callgraph.invokedynamic.DynamicInvokeResolver;
 import sootup.callgraph.scope.DefaultCallResolver;
@@ -34,6 +35,11 @@ final class CallbackGraph extends RapidTypeAnalysisAlgorithm {
                 DynamicInvokeResolver.bootstrapMethodHandles().withCreationSiteEdges());
         this.view = view;
         this.jackson = jackson;
+    }
+
+    @Override
+    protected MutableCallGraph initializeCallGraph(List<MethodSignature> entries, List<MethodSignature> initialisers) {
+        return new CallStore(Stream.concat(entries.stream(), initialisers.stream()).toList());
     }
 
     @Override
