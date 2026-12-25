@@ -90,7 +90,8 @@ class ReachabilityTest {
         assertThat(reachability.path("verdict").asText()).isEqualTo("No path found");
         assertThat(reachability.path("callPath")).isEmpty();
         assertThat(reachability.path("reason").asText())
-                .isEqualTo("None of the 1 endpoints was seen to call it. Calls made through reflection are not followed");
+                .isEqualTo("None of the 1 endpoints was seen to call it. "
+                        + "Calls that libraries make through reflection are not followed");
     }
 
     /** One call graph for both would join the object that /create makes to the call that /run makes. */

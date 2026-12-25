@@ -15,15 +15,17 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import sootup.callgraph.CallGraph;
-import sootup.callgraph.RapidTypeAnalysisAlgorithm;
-import sootup.callgraph.scope.DefaultCallResolver;
-import sootup.callgraph.scope.VirtualCallResolver;
 import sootup.core.inputlocation.AnalysisInputLocation;
+import sootup.core.jimple.common.expr.AbstractInvokeExpr;
+import sootup.core.jimple.common.expr.JInterfaceInvokeExpr;
+import sootup.core.jimple.common.stmt.InvokableStmt;
+import sootup.core.jimple.common.stmt.Stmt;
 import sootup.core.model.SourceType;
 import sootup.core.signatures.MethodSignature;
 import sootup.core.types.ClassType;
 import sootup.java.bytecode.frontend.inputlocation.DefaultRuntimeAnalysisInputLocation;
 import sootup.java.bytecode.frontend.inputlocation.PathBasedAnalysisInputLocation;
+import sootup.java.core.HasAnnotation;
 import sootup.java.core.JavaSootClass;
 import sootup.java.core.JavaSootMethod;
 import sootup.java.core.views.JavaView;
@@ -37,22 +39,31 @@ final class CallPaths {
     private static final Comparator<MethodSignature> IN_ORDER = Comparator.comparing(MethodSignature::toString);
     private static final Set<String> RUN_AT_START = Set.of("<init>", "<clinit>");
     private static final Set<String> RUN_AT_START_ANNOTATIONS = Set.of("Bean", "PostConstruct");
+    private static final Set<String> REFLECTION = Set.of("java.lang.reflect.Method.invoke",
+            "java.lang.reflect.Constructor.newInstance", "java.lang.Class.newInstance",
+            "java.lang.invoke.MethodHandle.invoke", "java.lang.invoke.MethodHandle.invokeExact",
+            "java.lang.invoke.MethodHandle.invokeWithArguments");
 
     private final JavaView view;
     private final List<Endpoint> endpoints;
-    private final Set<ClassType> applicationTypes;
+    /** Of the application itself and of the components in libraries, such as its other modules. */
+    private final List<JavaSootClass> own;
+    private final Set<ClassType> created = new HashSet<>();
     private final List<MethodSignature> runAtStart;
     private final AppCode code;
 
     private CallPaths(JavaView view, List<JavaSootClass> application, AppCode code) {
         this.view = view;
         this.code = code;
-        this.endpoints = application.stream().flatMap(Endpoint::in)
-                .sorted(Comparator.comparing(Endpoint::method, IN_ORDER)).toList();
+        this.own = Stream.concat(application.stream(), code.components().stream()
+                .flatMap(name -> view.getClass(view.getIdentifierFactory().getClassType(name)).stream())).toList();
+        Stream<Endpoint> functional =
+                own.stream().flatMap(c -> c.getMethods().stream()).flatMap(Endpoint::functionalIn);
+        this.endpoints = Stream.concat(own.stream().flatMap(c -> Endpoint.in(c, view)), functional)
+                .sorted(Comparator.comparing(Endpoint::method, IN_ORDER).thenComparing(Endpoint::route)).toList();
         // Spring creates them, so there may be no code that does.
-        this.applicationTypes = application.stream().filter(c -> !c.isInterface() && !c.isAbstract())
-                .map(JavaSootClass::getType).collect(Collectors.toSet());
-        this.runAtStart = application.stream().flatMap(c -> c.getMethods().stream())
+        own.stream().filter(c -> !c.isInterface() && !c.isAbstract()).map(JavaSootClass::getType).forEach(created::add);
+        this.runAtStart = own.stream().flatMap(c -> c.getMethods().stream())
                 .filter(m -> m.isConcrete() && runsAtStart(m)).map(JavaSootMethod::getSignature).sorted(IN_ORDER).toList();
     }
 
@@ -108,6 +119,7 @@ final class CallPaths {
         if (wanted.isEmpty()) {
             return verdicts;
         }
+        created.addAll(Beans.usedBy(own, code.configured(), view));
         // One graph for all Endpoints has every path that their own graphs have, and false ones as well: an object that
         // one Endpoint creates seems to be there for the others. So it only shows which Endpoints need their own graph.
         CallGraph together = graphFrom(endpoints.stream().map(Endpoint::method).toList());
@@ -136,11 +148,22 @@ final class CallPaths {
             }
         }
         Reach atStart = Reach.from(together, runAtStart);
-        wanted.forEach((target, methods) -> verdicts.computeIfAbsent(
-                target, key -> withoutPath(key, methods, atStart, unconfirmed.contains(key))));
+        wanted.forEach((target, methods) -> {
+            if (!verdicts.containsKey(target)) {
+                verdicts.put(target, withoutPath(target, methods, atStart, unconfirmed.contains(target)));
+            }
+        });
+        if (verdicts.containsValue(null)) {
+            String blocked = blockedBy(together);
+            List<MethodSignature> callbacks = blocked == null ? calledByLibraries() : List.of();
+            Reach around = Reach.from(callbacks.isEmpty() ? together : graphFrom(callbacks), callbacks);
+            verdicts.replaceAll((target, verdict) -> verdict != null ? verdict
+                    : blocked != null ? Reachability.unknown(blocked) : withoutPath(wanted.get(target), around));
+        }
         return verdicts;
     }
 
+    /** Null if that needs a closer look. */
     private Reachability withoutPath(Set<VulnerableMethod> target, Set<MethodSignature> methods, Reach atStart,
             boolean unconfirmed) {
         if (atStart.includes(methods)) {
@@ -158,15 +181,96 @@ final class CallPaths {
             return Reachability.unknown(
                     "No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints");
         }
+        return null;
+    }
+
+    private Reachability withoutPath(Set<MethodSignature> methods, Reach around) {
+        if (around.includes(methods)) {
+            return Reachability.unknown("Called by " + around.pathTo(methods).get(0)
+                    + ", which Spring or another library may run around the endpoints");
+        }
         return Reachability.noPathFound("None of the " + endpoints.size()
-                + " endpoints was seen to call it. Calls made through reflection are not followed");
+                + " endpoints was seen to call it. Calls that libraries make through reflection are not followed");
+    }
+
+    /** The first thing in the application's own code that hides what an Endpoint runs, or null if there is none. */
+    private String blockedBy(CallGraph graph) {
+        Reach reach = Reach.from(graph, endpoints.stream().map(Endpoint::method).toList());
+        List<JavaSootMethod> methods = own.stream().flatMap(c -> c.getMethods().stream())
+                .filter(m -> m.isConcrete() && reach.callers().containsKey(m.getSignature()))
+                .sorted(Comparator.comparing(JavaSootMethod::getSignature, IN_ORDER)).toList();
+        for (JavaSootMethod method : methods) {
+            for (Stmt stmt : method.getBody().getStmts()) {
+                if (!(stmt instanceof InvokableStmt call) || call.getInvokeExpr().isEmpty()) {
+                    continue;
+                }
+                AbstractInvokeExpr invoked = call.getInvokeExpr().get();
+                MethodSignature called = invoked.getMethodSignature();
+                if (REFLECTION.contains(nameOf(called))) {
+                    return nameOf(method.getSignature()) + " uses reflection, so what it calls is not known";
+                }
+                if (invoked instanceof JInterfaceInvokeExpr && isHidden(called) && graph.callsFrom(method.getSignature())
+                        .stream().noneMatch(c -> c.invokableStmt().equals(call) && isConcrete(c.targetMethodSignature()))) {
+                    return nameOf(method.getSignature()) + " calls " + nameOf(called)
+                            + ", and it is not known which code that runs";
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Not if it is from the JDK, or if Spring provides the code: what Spring uses has its own answer. */
+    private boolean isHidden(MethodSignature called) {
+        return Beans.supertypes(view, called.getDeclClassType()).stream().noneMatch(type -> {
+            String name = type.getFullyQualifiedName();
+            return name.startsWith("java.") && !name.equals("java.lang.Object") || name.startsWith("javax.")
+                    || name.startsWith("jakarta.") || code.isUsedBySpring(name)
+                    || view.getClass(type).stream().anyMatch(CallPaths::hasSpringAnnotation);
+        });
+    }
+
+    private boolean isConcrete(MethodSignature method) {
+        return view.getMethod(method).filter(JavaSootMethod::isConcrete).isPresent();
+    }
+
+    /**
+     * Methods of the application that code outside it can call: those with an annotation of Spring, and those that
+     * override a method of a library. Filters, interceptors, converters and advice are among them.
+     */
+    private List<MethodSignature> calledByLibraries() {
+        Set<MethodSignature> endpointMethods = endpoints.stream().map(Endpoint::method).collect(Collectors.toSet());
+        List<MethodSignature> found = new ArrayList<>();
+        for (JavaSootClass type : own) {
+            List<JavaSootMethod> outside = Beans.supertypes(view, type.getType()).stream()
+                    .filter(s -> !s.getFullyQualifiedName().equals("java.lang.Object")
+                            && !code.isSameLibrary(s.getFullyQualifiedName(), type.getType().getFullyQualifiedName())
+                            || s.getFullyQualifiedName().startsWith("java.") && !s.getFullyQualifiedName().equals("java.lang.Object"))
+                    .flatMap(s -> view.getClass(s).stream()).flatMap(c -> c.getMethods().stream())
+                    .filter(m -> !m.isStatic() && !m.isPrivate() && !m.getName().startsWith("<")).toList();
+            type.getMethods().stream().filter(JavaSootMethod::isConcrete)
+                    .filter(m -> hasSpringAnnotation(m) || outside.stream().anyMatch(o -> CallbackGraph.isSame(o, m)))
+                    .map(JavaSootMethod::getSignature).filter(m -> !endpointMethods.contains(m)).forEach(found::add);
+        }
+        return found.stream().sorted(IN_ORDER).toList();
+    }
+
+    private static boolean hasSpringAnnotation(HasAnnotation annotated) {
+        for (var annotation : annotated.getAnnotations()) {
+            if (annotation.getAnnotation().getFullyQualifiedName().startsWith("org.springframework.")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String nameOf(MethodSignature method) {
+        return method.getDeclClassType().getFullyQualifiedName() + "." + method.getName();
     }
 
     /** What runs at the start is in every graph, because an Endpoint can use the objects it creates. */
     private CallGraph graphFrom(List<MethodSignature> methods) {
         List<MethodSignature> entries = Stream.concat(methods.stream(), runAtStart.stream()).distinct().toList();
-        return new RapidTypeAnalysisAlgorithm(view, new HashSet<>(applicationTypes), new DefaultCallResolver(view),
-                VirtualCallResolver.all(), true).initialize(entries);
+        return new CallbackGraph(view, created).initialize(entries);
     }
 
     /** The methods that can be called from some others, nearest first, each with the method that calls it. */
@@ -195,7 +299,7 @@ final class CallPaths {
             LinkedList<String> path = new LinkedList<>();
             MethodSignature step = callers.keySet().stream().filter(methods::contains).findFirst().orElseThrow();
             while (true) {
-                path.addFirst(step.getDeclClassType().getFullyQualifiedName() + "." + step.getName());
+                path.addFirst(nameOf(step));
                 if (step.equals(callers.get(step))) {
                     return path;
                 }
@@ -210,11 +314,12 @@ final class CallPaths {
     }
 
     private static boolean runsAtStart(JavaSootMethod method) {
-        if (RUN_AT_START.contains(method.getName())) {
-            return true;
-        }
+        return RUN_AT_START.contains(method.getName()) || isAnnotated(method, RUN_AT_START_ANNOTATIONS);
+    }
+
+    static boolean isAnnotated(JavaSootMethod method, Set<String> annotations) {
         for (var annotation : method.getAnnotations()) {
-            if (RUN_AT_START_ANNOTATIONS.contains(annotation.getAnnotation().getClassName())) {
+            if (annotations.contains(annotation.getAnnotation().getClassName())) {
                 return true;
             }
         }

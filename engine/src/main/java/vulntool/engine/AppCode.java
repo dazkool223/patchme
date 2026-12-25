@@ -1,6 +1,7 @@
 package vulntool.engine;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
@@ -8,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
@@ -18,10 +20,12 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import org.objectweb.asm.AnnotationVisitor;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 
 /**
  * The classes in a Spring Boot JAR or WAR: its own and those of its libraries. The JAR is only read: nothing in it is
@@ -30,6 +34,17 @@ import org.objectweb.asm.Opcodes;
 final class AppCode implements AutoCloseable {
     private static final String SPRING = "org/springframework/";
     private static final int CLASS_CONSTANT = 7;
+    private static final String BEAN = "Lorg/springframework/context/annotation/Bean;";
+    /** On classes that Spring creates objects of. */
+    private static final Set<String> COMPONENTS = Set.of(
+            "Lorg/springframework/stereotype/Component;",
+            "Lorg/springframework/stereotype/Service;",
+            "Lorg/springframework/stereotype/Repository;",
+            "Lorg/springframework/stereotype/Controller;",
+            "Lorg/springframework/web/bind/annotation/RestController;",
+            "Lorg/springframework/web/bind/annotation/ControllerAdvice;",
+            "Lorg/springframework/web/bind/annotation/RestControllerAdvice;",
+            "Lorg/springframework/context/annotation/Configuration;");
 
     /** A JAR inside the JAR. */
     private record Library(String fileName, Path root) {
@@ -42,6 +57,8 @@ final class AppCode implements AutoCloseable {
     private final List<String> unreadable;
     private Path classes;
     private Set<Library> usedBySpring;
+    private final Set<String> components = new TreeSet<>();
+    private final Set<String> configured = new TreeSet<>();
 
     private AppCode(List<String> unreadable) {
         this.unreadable = unreadable;
@@ -151,6 +168,94 @@ final class AppCode implements AutoCloseable {
         return found;
     }
 
+    /**
+     * Classes in libraries that Spring creates objects of, such as those in other modules of the application. Not those
+     * of Spring itself.
+     */
+    Set<String> components() {
+        findBeans();
+        return components;
+    }
+
+    /** Classes that the Bean methods of libraries create or return. */
+    Set<String> configured() {
+        findBeans();
+        return configured;
+    }
+
+    /** Whether two classes are in the same library, or both in the application's own classes. */
+    boolean isSameLibrary(String className, String other) {
+        return librariesByClass.getOrDefault(className.replace('.', '/'), List.of())
+                .equals(librariesByClass.getOrDefault(other.replace('.', '/'), List.of()));
+    }
+
+    private void findBeans() {
+        if (!components.isEmpty() || !configured.isEmpty()) {
+            return;
+        }
+        for (Library library : libraries) {
+            for (String name : classesByFolder.get(library)) {
+                byte[] type = bytes(library, name);
+                // Most classes have nothing to do with Spring, and this is faster than reading them.
+                if (contains(type, SPRING.getBytes(StandardCharsets.ISO_8859_1))) {
+                    new ClassReader(type).accept(new BeanFinder(name), ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+                }
+            }
+        }
+    }
+
+    private static boolean contains(byte[] bytes, byte[] wanted) {
+        for (int i = 0; i <= bytes.length - wanted.length; i++) {
+            if (bytes[i] == wanted[0] && Arrays.equals(bytes, i, i + wanted.length, wanted, 0, wanted.length)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private final class BeanFinder extends ClassVisitor {
+        private final String className;
+
+        BeanFinder(String className) {
+            super(Opcodes.ASM9);
+            this.className = className;
+        }
+
+        @Override
+        public AnnotationVisitor visitAnnotation(String type, boolean visible) {
+            if (COMPONENTS.contains(type) && !className.startsWith(SPRING)) {
+                components.add(className.replace('/', '.'));
+            }
+            return null;
+        }
+
+        @Override
+        public MethodVisitor visitMethod(int access, String name, String types, String generic, String[] thrown) {
+            return new MethodVisitor(Opcodes.ASM9) {
+                private boolean isBean;
+
+                @Override
+                public AnnotationVisitor visitAnnotation(String type, boolean visible) {
+                    if (type.equals(BEAN)) {
+                        isBean = true;
+                        Type returned = Type.getReturnType(types);
+                        if (returned.getSort() == Type.OBJECT) {
+                            configured.add(returned.getClassName());
+                        }
+                    }
+                    return null;
+                }
+
+                @Override
+                public void visitTypeInsn(int instruction, String type) {
+                    if (isBean && instruction == Opcodes.NEW) {
+                        configured.add(type.replace('/', '.'));
+                    }
+                }
+            };
+        }
+    }
+
     private static String withoutFirstFolder(String path) {
         int end = path.indexOf('/');
         return end < 0 ? null : path.substring(end + 1);
@@ -184,8 +289,12 @@ final class AppCode implements AutoCloseable {
     }
 
     private static ClassReader read(Library library, String className) {
+        return new ClassReader(bytes(library, className));
+    }
+
+    private static byte[] bytes(Library library, String className) {
         try {
-            return new ClassReader(Files.readAllBytes(library.root().resolve(className + ".class")));
+            return Files.readAllBytes(library.root().resolve(className + ".class"));
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);
         }

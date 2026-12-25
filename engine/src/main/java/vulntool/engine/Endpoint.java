@@ -1,16 +1,23 @@
 package vulntool.engine;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
+import sootup.callgraph.invokedynamic.DynamicInvokeResolver;
 import sootup.core.jimple.common.constant.EnumConstant;
 import sootup.core.jimple.common.constant.StringConstant;
+import sootup.core.jimple.common.expr.JDynamicInvokeExpr;
+import sootup.core.jimple.common.stmt.InvokableStmt;
+import sootup.core.model.MethodModifier;
 import sootup.core.signatures.MethodSignature;
 import sootup.java.core.AnnotationUsage;
 import sootup.java.core.HasAnnotation;
 import sootup.java.core.JavaSootClass;
 import sootup.java.core.JavaSootMethod;
+import sootup.java.core.views.JavaView;
 
 /**
  * An HTTP route that the application handles.
@@ -21,15 +28,51 @@ record Endpoint(String route, MethodSignature method) {
     private static final String PACKAGE = "org.springframework.web.bind.annotation.";
     private static final List<String> MAPPINGS = List.of(
             "GetMapping", "PostMapping", "PutMapping", "DeleteMapping", "PatchMapping", "RequestMapping");
+    private static final Set<String> HANDLERS = Set.of(
+            "org.springframework.web.servlet.function.HandlerFunction",
+            "org.springframework.web.reactive.function.server.HandlerFunction");
 
-    static Stream<Endpoint> in(JavaSootClass controller) {
-        if (controller.isInterface()) {
+    /** Also finds mappings that the controller inherits, such as from an interface that was generated from OpenAPI. */
+    static Stream<Endpoint> in(JavaSootClass controller, JavaView view) {
+        if (controller.isInterface() || controller.isAbstract()) {
             return Stream.empty();
         }
-        String prefix = mapping(controller).map(Endpoint::pathOf).findFirst().orElse("");
-        return controller.getMethods().stream().filter(JavaSootMethod::isConcrete)
-                .flatMap(method -> mapping(method).limit(1).map(mapping -> new Endpoint(
-                        verbOf(mapping) + " " + join(prefix, pathOf(mapping)), method.getSignature())));
+        List<JavaSootClass> types = Beans.supertypes(view, controller.getType()).stream()
+                .filter(type -> !type.getFullyQualifiedName().startsWith("java."))
+                .flatMap(type -> view.getClass(type).stream()).toList();
+        String prefix = types.stream().flatMap(Endpoint::mapping).map(Endpoint::pathOf).findFirst().orElse("");
+        List<Endpoint> endpoints = new ArrayList<>();
+        List<JavaSootMethod> seen = new ArrayList<>();
+        for (JavaSootClass type : types) {
+            for (JavaSootMethod method : type.getMethods()) {
+                // Those that the compiler adds only call the real one. Overridden ones come after the one that runs.
+                if (!method.isConcrete() || MethodModifier.isSynthetic(method.getModifiers())
+                        || seen.stream().anyMatch(m -> m.getSubSignature().equals(method.getSubSignature()))) {
+                    continue;
+                }
+                seen.add(method);
+                Stream.concat(Stream.of(method), types.stream().flatMap(t -> t.getMethods().stream())
+                                .filter(m -> CallbackGraph.isSame(m, method)))
+                        .flatMap(Endpoint::mapping).findFirst().ifPresent(mapping -> endpoints.add(new Endpoint(
+                                verbOf(mapping) + " " + join(prefix, pathOf(mapping)), method.getSignature())));
+            }
+        }
+        return endpoints.stream();
+    }
+
+    /** Routes that are written as code, not as annotations. Their paths are not read. */
+    static Stream<Endpoint> functionalIn(JavaSootMethod method) {
+        if (!method.isConcrete()) {
+            return Stream.empty();
+        }
+        return method.getBody().getStmts().stream()
+                .filter(InvokableStmt.class::isInstance).map(InvokableStmt.class::cast)
+                .flatMap(call -> call.getInvokeExpr().stream())
+                .filter(JDynamicInvokeExpr.class::isInstance).map(JDynamicInvokeExpr.class::cast)
+                .filter(lambda -> HANDLERS.contains(lambda.getMethodSignature().getType().toString()))
+                .flatMap(lambda -> DynamicInvokeResolver.bootstrapMethodHandles().resolve(lambda).stream())
+                .map(target -> new Endpoint("Functional route " + method.getDeclClassType().getFullyQualifiedName() + "."
+                        + (target.method().getName().startsWith("lambda$") ? method.getName() : target.method().getName()), target.method()));
     }
 
     private static Stream<AnnotationUsage> mapping(HasAnnotation annotated) {
