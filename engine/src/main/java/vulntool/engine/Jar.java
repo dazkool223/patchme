@@ -169,7 +169,7 @@ final class Jar {
         try {
             matches = depsDev.packagesWithSha1(library.sha1());
         } catch (LookupException e) {
-            return Gap.ofPackage(library.name(), null, e.getMessage());
+            return Gap.ofFailedLookup(library.name(), null, e.getMessage());
         }
         if (matches.isEmpty()) {
             return Gap.ofPackage(library.name(), null, "No Maven details inside, and deps.dev does not know it");

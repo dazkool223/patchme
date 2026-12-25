@@ -1,11 +1,15 @@
 package vulntool.cli;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.PrintStream;
 import java.nio.file.Path;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.Spec;
 import vulntool.engine.Engine;
 
 @Command(name = "scan",
@@ -21,6 +25,9 @@ class ScanCommand implements Callable<Integer> {
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
     private boolean help;
 
+    @Spec
+    private CommandSpec spec;
+
     private final Engine engine;
     private final PrintStream out;
 
@@ -30,8 +37,12 @@ class ScanCommand implements Callable<Integer> {
     }
 
     @Override
-    public Integer call() {
-        out.println(engine.analyze(file));
+    public Integer call() throws JsonProcessingException {
+        String report = engine.analyze(file);
+        out.println(report);
+        // Not only in the report, which is often sent to a file.
+        new ObjectMapper().readTree(report).path("warnings")
+                .forEach(warning -> spec.commandLine().getErr().println("Warning: " + warning.asText()));
         return 0;
     }
 }

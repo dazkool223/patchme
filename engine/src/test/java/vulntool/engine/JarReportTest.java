@@ -96,6 +96,8 @@ class JarReportTest {
         JsonNode report = scan(Map.of("BOOT-INF/lib/snakeyaml-1.33.jar", zip(Map.of("Yaml.class", CLASS))));
 
         assertThat(gaps(report)).containsExactly("snakeyaml-1.33.jar: deps.dev answered 500");
+        assertThat(report.at("/warnings/0").asText()).isEqualTo(
+                "1 of 1 dependencies were not checked, so vulnerabilities may be missing: deps.dev answered 500");
     }
 
     @Test

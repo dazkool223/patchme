@@ -46,7 +46,7 @@ public class RecordedSources implements AutoCloseable {
     }
 
     /** Makes a path answer 500 from now on. */
-    void breakPath(String path) {
+    public void breakPath(String path) {
         broken.add(path);
     }
 

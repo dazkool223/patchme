@@ -18,8 +18,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * Fetches JSON from one named data source. Every failure is a {@link LookupException}. Once no connection can be made,
- * later requests fail straight away instead of each waiting for a timeout.
+ * Fetches JSON from one named data source. Every failure is a {@link LookupException}. A connection that fails is tried
+ * once more. If it still cannot be made, later requests fail straight away instead of each waiting for a timeout.
  */
 final class JsonHttp {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
@@ -27,16 +27,21 @@ final class JsonHttp {
 
     private final String source;
     private final Duration timeLimit;
+    private final Runnable pause;
     private volatile LookupException unreachable;
 
     JsonHttp(String source) {
-        this(source, Duration.ofSeconds(30));
+        this(source, Duration.ofSeconds(30), JsonHttp::waitASecond);
     }
 
-    /** @param timeLimit for a whole response */
-    JsonHttp(String source, Duration timeLimit) {
+    /**
+     * @param timeLimit for a whole response
+     * @param pause what to do before trying a failed connection again
+     */
+    JsonHttp(String source, Duration timeLimit, Runnable pause) {
         this.source = source;
         this.timeLimit = timeLimit;
+        this.pause = pause;
     }
 
     JsonNode get(URI uri) {
@@ -62,27 +67,11 @@ final class JsonHttp {
     }
 
     private JsonNode send(HttpRequest.Builder request) {
-        if (unreachable != null) {
-            throw unreachable;
-        }
         HttpResponse<byte[]> response;
-        // Not HttpRequest.timeout, which stops counting once the headers have arrived.
-        CompletableFuture<HttpResponse<byte[]>> sent = HTTP.sendAsync(request.build(), BodyHandlers.ofByteArray());
         try {
-            response = sent.get(timeLimit.toMillis(), TimeUnit.MILLISECONDS);
-        } catch (TimeoutException e) {
-            sent.cancel(true);
-            throw new LookupException(source + " took too long to answer");
-        } catch (ExecutionException e) {
-            if (e.getCause() instanceof ConnectException || e.getCause() instanceof HttpConnectTimeoutException) {
-                unreachable = new LookupException("Could not reach " + source);
-                throw unreachable;
-            }
-            throw new LookupException("The request to " + source + " failed");
-        } catch (InterruptedException e) {
-            sent.cancel(true);
-            Thread.currentThread().interrupt();
-            throw new AnalysisException("Interrupted while waiting for " + source, e);
+            response = exchange(request.build());
+        } catch (IOException e) {
+            response = tryAgain(request.build());
         }
         if (response.statusCode() != 200) {
             throw new LookupException(source + " answered " + response.statusCode(), response.statusCode());
@@ -91,6 +80,51 @@ final class JsonHttp {
             return JSON.readTree(response.body());
         } catch (IOException e) {
             throw new LookupException(source + " sent a response that is not JSON");
+        }
+    }
+
+    private HttpResponse<byte[]> tryAgain(HttpRequest request) {
+        pause.run();
+        try {
+            return exchange(request);
+        } catch (ConnectException | HttpConnectTimeoutException e) {
+            unreachable = new LookupException("Could not reach " + source);
+            throw unreachable;
+        } catch (IOException e) {
+            throw new LookupException("The request to " + source + " failed");
+        }
+    }
+
+    /** @throws IOException if the connection failed */
+    private HttpResponse<byte[]> exchange(HttpRequest request) throws IOException {
+        if (unreachable != null) {
+            throw unreachable;
+        }
+        // Not HttpRequest.timeout, which stops counting once the headers have arrived.
+        CompletableFuture<HttpResponse<byte[]>> sent = HTTP.sendAsync(request, BodyHandlers.ofByteArray());
+        try {
+            return sent.get(timeLimit.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (TimeoutException e) {
+            sent.cancel(true);
+            throw new LookupException(source + " took too long to answer");
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof IOException cause) {
+                throw cause;
+            }
+            throw new LookupException("The request to " + source + " failed");
+        } catch (InterruptedException e) {
+            sent.cancel(true);
+            Thread.currentThread().interrupt();
+            throw new AnalysisException("Interrupted while waiting for " + source, e);
+        }
+    }
+
+    private static void waitASecond() {
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new AnalysisException("Interrupted while waiting to connect again", e);
         }
     }
 

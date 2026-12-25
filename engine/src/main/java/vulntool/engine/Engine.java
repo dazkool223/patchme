@@ -25,7 +25,8 @@ public class Engine {
     }
 
     /**
-     * Findings come most urgent first. Anything that could not be checked is listed under notChecked.
+     * Findings come most urgent first. Anything that could not be checked is listed under notChecked,
+     * and warnings says what failed lookups mean for the report.
      *
      * @param file a Spring Boot JAR or WAR, or a CycloneDX JSON SBOM
      * @throws AnalysisException if the file cannot be read or is not safe to read
@@ -42,7 +43,7 @@ public class Engine {
         for (Lookup lookup : Parallel.map(dependencies.packages(), dependency -> lookUp(osv, dependency))) {
             MavenPackage dependency = lookup.dependency();
             if (lookup.failure() != null) {
-                gaps.add(Gap.ofPackage(dependency.name(), dependency.version(), lookup.failure()));
+                gaps.add(Gap.ofFailedLookup(dependency.name(), dependency.version(), lookup.failure()));
             } else {
                 checked.add(dependency.name() + ":" + dependency.version());
                 lookup.advisories().forEach(advisory -> matches.add(new Match(dependency, advisory)));
@@ -52,7 +53,22 @@ public class Engine {
         Threats threats = Threats.lookUp(sources, cves, gaps);
         List<Finding> findings = rank(matches, threats);
         List<Upgrade> upgrades = new UpgradePlanner(osv, depsDev).plan(findings, dependencies);
-        return toJson(new Report(pointToUpgrades(findings, upgrades), upgrades, gaps, checked));
+        return toJson(new Report(
+                warnings(gaps, checked.size()), pointToUpgrades(findings, upgrades), upgrades, gaps, checked));
+    }
+
+    /** Without these, a report made without a connection would look like one of a project without vulnerabilities. */
+    private static List<String> warnings(List<Gap> gaps, int checked) {
+        List<String> warnings = new ArrayList<>();
+        List<Gap> packages = gaps.stream().filter(g -> g.lookupFailed() && g.type().equals("package")).toList();
+        if (!packages.isEmpty()) {
+            warnings.add(packages.size() + " of " + (packages.size() + checked)
+                    + " dependencies were not checked, so vulnerabilities may be missing: "
+                    + String.join("; ", packages.stream().map(Gap::reason).distinct().toList()));
+        }
+        gaps.stream().filter(g -> g.type().equals("source")).forEach(g -> warnings.add(
+                g.name() + " was not checked, so the order of the findings may be wrong: " + g.reason()));
+        return warnings;
     }
 
     private static Lookup lookUp(OsvClient osv, MavenPackage dependency) {
@@ -62,6 +78,7 @@ public class Engine {
             return new Lookup(dependency, List.of(), e.getMessage());
         }
     }
+
     private static List<Finding> rank(List<Match> matches, Threats threats) {
         List<Finding> findings = matches.stream()
                 .map(match -> match.toFinding(threats))
@@ -128,6 +145,7 @@ public class Engine {
     }
 
     private record Report(
-            List<Finding> findings, List<Upgrade> upgrades, List<Gap> notChecked, List<String> checked) {
+            List<String> warnings, List<Finding> findings, List<Upgrade> upgrades, List<Gap> notChecked,
+            List<String> checked) {
     }
 }

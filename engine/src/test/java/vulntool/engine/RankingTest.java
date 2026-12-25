@@ -136,6 +136,40 @@ class RankingTest {
                 "package org.yaml:snakeyaml 1.33: Could not reach OSV");
     }
 
+    @Test
+    void warnsThatVulnerabilitiesMayBeMissingWhenOsvFails() throws Exception {
+        sources.breakPath("/v1/query");
+
+        JsonNode report = reportFor("mixed");
+
+        assertThat(report.path("findings")).isEmpty();
+        assertThat(warnings(report)).containsExactly(
+                "3 of 3 dependencies were not checked, so vulnerabilities may be missing: OSV answered 500");
+    }
+
+    @Test
+    void warnsThatTheOrderMayBeWrongWhenAPrioritySourceFails() throws Exception {
+        sources.breakPath("/kev");
+        sources.breakPath("/epss");
+
+        assertThat(warnings(reportFor("ranking"))).containsExactly(
+                "EPSS was not checked, so the order of the findings may be wrong: EPSS answered 500",
+                "CISA KEV was not checked, so the order of the findings may be wrong: CISA KEV answered 500");
+    }
+
+    @Test
+    void doesNotWarnAboutPackagesNoLookupCouldCheck() throws Exception {
+        // Three of its gaps are packages that cannot be looked up, and one is a failed lookup.
+        assertThat(warnings(reportFor("gaps"))).containsExactly(
+                "1 of 2 dependencies were not checked, so vulnerabilities may be missing: OSV answered 500");
+        assertThat(reportFor("ranking").path("warnings").isArray()).isTrue();
+        assertThat(warnings(reportFor("ranking"))).isEmpty();
+    }
+
+    private static List<String> warnings(JsonNode report) {
+        return StreamSupport.stream(report.path("warnings").spliterator(), false).map(JsonNode::asText).toList();
+    }
+
     private JsonNode reportFor(String sbom) throws Exception {
         return new ObjectMapper().readTree(new Engine(sources.sources()).analyze(sbom(sbom)));
     }

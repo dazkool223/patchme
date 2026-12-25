@@ -9,6 +9,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import vulntool.engine.Engine;
@@ -17,6 +18,13 @@ import vulntool.engine.RecordedSources;
 class MainTest {
     private final ByteArrayOutputStream out = new ByteArrayOutputStream();
     private final ByteArrayOutputStream err = new ByteArrayOutputStream();
+    private String broken;
+
+    /** Otherwise the help text has colour codes in it in some terminals. */
+    @BeforeAll
+    static void turnOffColours() {
+        System.setProperty("picocli.ansi", "false");
+    }
 
     @Test
     void printsTheJsonReportForAnSbom(@TempDir Path dir) throws Exception {
@@ -30,6 +38,20 @@ class MainTest {
         assertThat(exitCode).isZero();
         assertThat(new ObjectMapper().readTree(out.toByteArray()).path("findings")).hasSize(2);
         assertThat(err.toString(StandardCharsets.UTF_8)).isEmpty();
+    }
+
+    @Test
+    void warnsOnTheErrorStreamWhenLookupsFail(@TempDir Path dir) throws Exception {
+        Path sbom = dir.resolve("bom.json");
+        try (InputStream sample = MainTest.class.getResourceAsStream("/sbom/mixed.json")) {
+            Files.copy(sample, sbom);
+        }
+        broken = "/v1/query";
+
+        run("scan", sbom.toString());
+
+        assertThat(new ObjectMapper().readTree(out.toByteArray()).path("findings")).isEmpty();
+        assertThat(err.toString(StandardCharsets.UTF_8)).startsWith("Warning: 3 of 3 dependencies were not checked");
     }
 
     @Test
@@ -51,6 +73,9 @@ class MainTest {
 
     private int run(String... args) throws Exception {
         try (RecordedSources sources = new RecordedSources()) {
+            if (broken != null) {
+                sources.breakPath(broken);
+            }
             return Main.run(new Engine(sources.sources()), new PrintStream(out, true, StandardCharsets.UTF_8),
                     new PrintStream(err, true, StandardCharsets.UTF_8), args);
         }
