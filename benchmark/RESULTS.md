@@ -4,8 +4,8 @@ Made by Benchmark.java on 2026-12-25.
 
 | | Correct | Wrong | Unknown | Missed | False alarms | Endpoint and Exposure right |
 |---|---|---|---|---|---|---|
-| Without the hand-checked list | 18 of 49 | 11 | 20 | 0 | 11 | 11 of 13 |
-| With the hand-checked list | 39 of 49 | 6 | 4 | 0 | 6 | 19 of 19 |
+| Without the hand-checked list | 18 of 49 | 9 | 22 | 0 | 9 | 11 of 13 |
+| With the hand-checked list | 43 of 49 | 0 | 6 | 0 | 0 | 19 of 19 |
 
 Missed: the verdict was No path found, but the method can be reached. False alarms: the verdict was
 Reachable, but the method cannot be reached.
@@ -56,12 +56,12 @@ Reachable, but the method cannot be reached.
 | harmless | CVE-2025-48924 | Only trims text | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
 | harmless | CVE-2024-26308 | Only reads gzip | **Unknown**: Unknown. The fix changed too many methods to tell which one is vulnerable | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
 | harmless | CVE-2024-25710 | Only reads gzip | **Unknown**: Unknown. The fix changed too many methods to tell which one is vulnerable | **Correct**: No path found. None of the 8 endpoints was seen to call it. Calls that libraries make through reflection are not followed |
-| json-tree | CVE-2026-54514 | InetSocketAddress is never read from JSON | **Wrong**: Reachable. POST /size, Unknown | **Wrong**: Reachable. POST /size, Unknown |
-| json-tree | CVE-2026-19032 | Path is never read from JSON | **Wrong**: Reachable. POST /size, Unknown | **Wrong**: Reachable. POST /size, Unknown |
-| json-tree | CVE-2026-59889 | JsonUnwrapped is never read from JSON | **Wrong**: Reachable. POST /size, Unknown | **Wrong**: Reachable. POST /size, Unknown |
-| json-tree | CVE-2026-91777 | JsonIdentityInfo is never read from JSON | **Wrong**: Reachable. POST /size, Unknown | **Wrong**: Reachable. POST /size, Unknown |
-| json-typed | CVE-2026-59889 | Not used: JsonUnwrapped | **Wrong**: Reachable. POST /server, Unknown | **Wrong**: Reachable. POST /server, Unknown |
-| json-typed | CVE-2026-91777 | Not used: JsonIdentityInfo | **Wrong**: Reachable. POST /server, Unknown | **Wrong**: Reachable. POST /server, Unknown |
+| json-tree | CVE-2026-54514 | InetSocketAddress is never read from JSON | **Wrong**: Reachable. POST /size, Unknown | **Unknown**: Unknown. No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints |
+| json-tree | CVE-2026-19032 | Path is never read from JSON | **Wrong**: Reachable. POST /size, Unknown | **Unknown**: Unknown. No endpoint was seen to call it, but Spring uses this library and may call it around the endpoints |
+| json-tree | CVE-2026-59889 | JsonUnwrapped is never read from JSON | **Unknown**: Unknown. No endpoint was seen to call what the fix commit changed, but POST /size reaches com.fasterxml.jackson.databind.deser.BeanDeserializerBase.createContextual, which the fixed version also changed | **Correct**: No path found. It only runs for classes that use @JsonUnwrapped, and none was found |
+| json-tree | CVE-2026-91777 | JsonIdentityInfo is never read from JSON | **Wrong**: Reachable. POST /size, Unknown | **Correct**: No path found. It only runs for classes that use @JsonIdentityInfo, and none was found |
+| json-typed | CVE-2026-59889 | Not used: JsonUnwrapped | **Unknown**: Unknown. No endpoint was seen to call what the fix commit changed, but POST /server reaches com.fasterxml.jackson.databind.deser.std.FromStringDeserializer$Std._deserialize, which the fixed version also changed | **Correct**: No path found. It only runs for classes that use @JsonUnwrapped, and none was found |
+| json-typed | CVE-2026-91777 | Not used: JsonIdentityInfo | **Wrong**: Reachable. POST /server, Unknown | **Correct**: No path found. It only runs for classes that use @JsonIdentityInfo, and none was found |
 | reflection | CVE-2021-29425 | Only copies text | **Unknown**: Unknown. The fix changed too many methods to tell which one is vulnerable | **Unknown**: Unknown. bench.Api.run uses reflection, so what it calls is not known |
 | reflection | CVE-2024-47554 | Only copies text | **Wrong**: Reachable. GET /copy, Unknown | **Unknown**: Unknown. bench.Api.run uses reflection, so what it calls is not known |
 | wiring | CVE-2022-42889 | Only capitalizes words | **Unknown**: Unknown. The fix changed too many methods to tell which one is vulnerable | **Correct**: No path found. None of the 6 endpoints was seen to call it. Calls that libraries make through reflection are not followed |

@@ -26,16 +26,23 @@ final class CallbackGraph extends RapidTypeAnalysisAlgorithm {
             "java.util.Comparator", "java.lang.reflect.InvocationHandler");
 
     private final JavaView view;
+    private final Jackson jackson;
     private final Map<ClassType, List<MethodSignature>> callbacks = new HashMap<>();
 
-    CallbackGraph(JavaView view, Set<ClassType> created) {
+    CallbackGraph(JavaView view, Set<ClassType> created, Jackson jackson) {
         super(view, new HashSet<>(created), new DefaultCallResolver(view), VirtualCallResolver.all(), true,
                 DynamicInvokeResolver.bootstrapMethodHandles().withCreationSiteEdges());
         this.view = view;
+        this.jackson = jackson;
     }
 
     @Override
     protected Stream<MethodSignature> resolveCall(SootMethod caller, InvokableStmt call) {
+        Stream<MethodSignature> tree = call.getInvokeExpr()
+                .map(invoked -> jackson.treeCall(caller.getSignature(), invoked.getMethodSignature())).orElse(null);
+        if (tree != null) {
+            return tree;
+        }
         Stream<MethodSignature> called = super.resolveCall(caller, call);
         return call.getInvokeExpr().map(sootup.core.jimple.common.expr.AbstractInvokeExpr::getMethodSignature)
                 .filter(method -> method.getName().equals("<init>"))

@@ -61,6 +61,7 @@ final class AppCode implements AutoCloseable {
     private final Set<String> components = new TreeSet<>();
     private final Set<String> configured = new TreeSet<>();
     private final List<byte[]> usesSecurity = new ArrayList<>();
+    private final Set<String> signsOfJackson = new HashSet<>();
     private boolean foundBeans;
 
     private AppCode(List<String> unreadable) {
@@ -199,10 +200,14 @@ final class AppCode implements AutoCloseable {
         foundBeans = true;
         for (byte[] type : applicationFiles(".class")) {
             addIfItUsesSecurity(type);
+            addSignsOfJackson(type);
         }
         for (Library library : libraries) {
             for (String name : classesByFolder.get(library)) {
                 byte[] type = bytes(library, name);
+                if (!name.startsWith(Jackson.FOLDER + "databind/") && !name.startsWith(Jackson.FOLDER + "annotation/")) {
+                    addSignsOfJackson(type);
+                }
                 // Most classes have nothing to do with Spring, and this is faster than reading them.
                 if (contains(type, SPRING)) {
                     if (!name.startsWith(SPRING)) {
@@ -211,6 +216,18 @@ final class AppCode implements AutoCloseable {
                     new ClassReader(type).accept(new BeanFinder(name), ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
                 }
             }
+        }
+    }
+
+    /** Those of {@link Jackson#signs} that a class outside Jackson itself has. */
+    Set<String> signsOfJackson() {
+        findBeans();
+        return signsOfJackson;
+    }
+
+    private void addSignsOfJackson(byte[] type) {
+        if (contains(type, Jackson.FOLDER)) {
+            Jackson.signs().stream().filter(sign -> contains(type, sign)).forEach(signsOfJackson::add);
         }
     }
 

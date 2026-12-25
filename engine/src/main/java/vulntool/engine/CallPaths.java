@@ -53,12 +53,15 @@ final class CallPaths {
     private final Set<ClassType> created = new HashSet<>();
     private final List<MethodSignature> runAtStart;
     private final AppCode code;
+    private final Jackson jackson;
     /** For all Endpoints. Made when it is first needed. */
     private CallGraph together;
 
     private CallPaths(JavaView view, List<JavaSootClass> application, AppCode code) {
         this.view = view;
         this.code = code;
+        this.jackson = new Jackson(view, code);
+        jackson.created().forEach(created::add);
         this.security = SecurityRules.in(code);
         this.own = Stream.concat(application.stream(), code.components().stream()
                 .flatMap(name -> view.getClass(view.getIdentifierFactory().getClassType(name)).stream())).toList();
@@ -118,6 +121,10 @@ final class CallPaths {
             Set<MethodSignature> methods = target.stream().flatMap(this::signaturesOf).collect(Collectors.toSet());
             if (methods.isEmpty()) {
                 verdicts.put(target, Reachability.unknown("The vulnerable method is not in the JAR"));
+            } else if (methods.stream().noneMatch(jackson::canRun)) {
+                verdicts.put(target, Reachability.noPathFound("It only runs for classes that use " + methods.stream()
+                        .map(m -> jackson.missingAnnotation(m.getDeclClassType().getFullyQualifiedName(), m.getName()))
+                        .distinct().sorted().collect(Collectors.joining(" or ")) + ", and none was found"));
             } else {
                 wanted.put(target, methods);
             }
@@ -134,7 +141,7 @@ final class CallPaths {
         Set<Set<VulnerableMethod>> unconfirmed = new HashSet<>();
         int graphs = 0;
         for (Endpoint endpoint : endpoints) {
-            Reach maybe = Reach.from(together, List.of(endpoint.method()));
+            Reach maybe = reachFrom(together, List.of(endpoint.method()));
             List<Set<VulnerableMethod>> candidates = wanted.keySet().stream()
                     .filter(target -> !verdicts.containsKey(target) && maybe.includes(wanted.get(target))).toList();
             if (candidates.isEmpty()) {
@@ -146,7 +153,7 @@ final class CallPaths {
             }
             Reach reach = maybe;
             if (endpoints.size() > 1) {
-                reach = Reach.from(graphFrom(List.of(endpoint.method())), List.of(endpoint.method()));
+                reach = reachFrom(graphFrom(List.of(endpoint.method())), List.of(endpoint.method()));
                 graphs++;
             }
             for (Set<VulnerableMethod> target : candidates) {
@@ -156,7 +163,7 @@ final class CallPaths {
                 }
             }
         }
-        Reach atStart = Reach.from(together, runAtStart);
+        Reach atStart = reachFrom(together, runAtStart);
         wanted.forEach((target, methods) -> {
             if (!verdicts.containsKey(target)) {
                 verdicts.put(target, withoutPath(target, methods, atStart, unconfirmed.contains(target)));
@@ -165,7 +172,7 @@ final class CallPaths {
         if (verdicts.containsValue(null)) {
             String blocked = blockedBy(together);
             List<MethodSignature> callbacks = blocked == null ? calledByLibraries() : List.of();
-            Reach around = Reach.from(callbacks.isEmpty() ? together : graphFrom(callbacks), callbacks);
+            Reach around = reachFrom(callbacks.isEmpty() ? together : graphFrom(callbacks), callbacks);
             verdicts.replaceAll((target, verdict) -> verdict != null ? verdict
                     : blocked != null ? Reachability.unknown(blocked) : withoutPath(wanted.get(target), around));
         }
@@ -204,7 +211,7 @@ final class CallPaths {
 
     /** The first thing in the application's own code that hides what an Endpoint runs, or null if there is none. */
     private String blockedBy(CallGraph graph) {
-        Reach reach = Reach.from(graph, endpoints.stream().map(Endpoint::method).toList());
+        Reach reach = reachFrom(graph, endpoints.stream().map(Endpoint::method).toList());
         List<JavaSootMethod> methods = own.stream().flatMap(c -> c.getMethods().stream())
                 .filter(m -> m.isConcrete() && reach.callers().containsKey(m.getSignature()))
                 .sorted(Comparator.comparing(JavaSootMethod::getSignature, IN_ORDER)).toList();
@@ -279,12 +286,16 @@ final class CallPaths {
     /** What runs at the start is in every graph, because an Endpoint can use the objects it creates. */
     private CallGraph graphFrom(List<MethodSignature> methods) {
         List<MethodSignature> entries = Stream.concat(methods.stream(), runAtStart.stream()).distinct().toList();
-        return new CallbackGraph(view, created).initialize(entries);
+        return new CallbackGraph(view, created, jackson).initialize(entries);
+    }
+
+    private Reach reachFrom(CallGraph graph, List<MethodSignature> start) {
+        return Reach.from(graph, start, jackson);
     }
 
     /** The methods that can be called from some others, nearest first, each with the method that calls it. */
     private record Reach(Map<MethodSignature, MethodSignature> callers) {
-        static Reach from(CallGraph graph, List<MethodSignature> start) {
+        static Reach from(CallGraph graph, List<MethodSignature> start, Jackson jackson) {
             Map<MethodSignature, MethodSignature> callers = new LinkedHashMap<>();
             start.forEach(method -> callers.put(method, method));
             Deque<MethodSignature> next = new ArrayDeque<>(start);
@@ -293,7 +304,7 @@ final class CallPaths {
                 if (graph.containsMethod(method)) {
                     // Sorted, so that the same JAR always gives the same path.
                     graph.callTargetsFrom(method).stream().sorted(IN_ORDER)
-                            .filter(called -> callers.putIfAbsent(called, method) == null).forEach(next::add);
+                            .filter(called -> jackson.canRun(called) && callers.putIfAbsent(called, method) == null).forEach(next::add);
                 }
             }
             return new Reach(callers);

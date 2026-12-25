@@ -76,6 +76,13 @@ final class TestJar {
         entries.put("BOOT-INF/lib/" + fileName, zip(files));
     }
 
+    /** Adds the real library that the class is from. */
+    void libraryOf(Class<?> type) throws Exception {
+        Path jar = Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI());
+        compiled.add(jar);
+        entries.put("BOOT-INF/lib/" + jar.getFileName(), Files.readAllBytes(jar));
+    }
+
     Path build(String application) throws IOException {
         entries.putAll(filesIn(compile("application", application), "BOOT-INF/classes/"));
         return Files.write(dir.resolve("app.jar"), zip(entries));
